@@ -1,6 +1,149 @@
-<!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#050711"><title>CS FF CLUB | Home</title><link rel="stylesheet" href="style.css"></head>
-<body><header class="top"><a class="brand" href="index.html"><span class="logo">CS</span><span><b>CS FF CLUB</b><small>TOURNAMENT PLATFORM</small></span></a><nav><a href="index.html">Home</a><a href="matches.html">Matches</a><a href="results.html">Results</a><a href="profile.html">Profile</a><a class="pill" href="login.html">Login</a></nav></header>
-<main class="wrap"><section class="hero"><p class="eyebrow">WELCOME TO CS FF CLUB</p><h1>Play. Compete.<br>Become a Champion.</h1><p>তোমার পছন্দের ম্যাচ বেছে নাও, নিয়ম দেখো এবং টুর্নামেন্টে অংশ নেওয়ার তথ্য জানো।</p><a class="btn" href="matches.html">ম্যাচ দেখো</a></section>
-<h2 class="section-title">GAME MODES</h2><section class="grid"><a class="tile" href="matches.html">👤<b>BR SOLO</b><small>Solo matches</small></a><a class="tile" href="matches.html">👥<b>BR DUO</b><small>Duo matches</small></a><a class="tile" href="matches.html">🛡️<b>BR SQUAD</b><small>Squad matches</small></a><a class="tile" href="matches.html">⚔️<b>CS 4V4</b><small>Clash Squad</small></a></section>
-<section class="panel"><h2>শুরু করার আগে</h2><p>ম্যাচের সময়, নিয়ম, প্রবেশের শর্ত এবং আয়োজকের ঘোষণা যাচাই করে নাও। এখানে দেখানো নমুনা ম্যাচগুলো ডেমো ডেটা।</p><a href="rules.html">টুর্নামেন্টের নিয়ম পড়ো →</a></section></main><footer>© CS FF CLUB • Demo tournament website</footer></body></html>
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CS FF CLUB</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:25px;background:#151e35;border-bottom:2px solid orange}
+header h1{color:orange;margin:0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:#111a2d}
+button{background:orange;color:#111;border:0;padding:11px 15px;border-radius:7px;font-weight:bold;cursor:pointer}
+main{max-width:850px;margin:auto;padding:15px}
+.page{display:none}
+.page.active{display:block}
+.card{background:#17223b;padding:18px;border-radius:12px;margin:12px 0}
+h2{color:orange}
+input{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
+.notice{color:#ffe0a0;background:#392d12;padding:12px;border-radius:8px}
+footer{text-align:center;padding:20px;color:#aaa}
+</style>
+</head>
+<body>
+
+<header>
+<h1>CS FF CLUB</h1>
+<p>Free Fire Tournament Platform</p>
+</header>
+
+<nav>
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('matches')">Tournament</button>
+<button onclick="showPage('results')">Results</button>
+<button onclick="showPage('login')">Login</button>
+<button onclick="showPage('wallet')">Wallet</button>
+<button onclick="showPage('chat')">Chat</button>
+<button onclick="showPage('admin')">Admin</button>
+</nav>
+
+<main>
+<section id="home" class="page active">
+<div class="card">
+<h2>Welcome to CS FF CLUB</h2>
+<p>আমাদের Free Fire Tournament-এ স্বাগতম!</p>
+<button onclick="showPage('matches')">Tournament দেখুন</button>
+</div>
+</section>
+
+<section id="matches" class="page">
+<h2>All Tournaments</h2>
+<div class="card">
+<p>এখনো কোনো Tournament যোগ করা হয়নি।</p>
+</div>
+</section>
+
+<section id="results" class="page">
+<h2>Match Results</h2>
+<div class="card">
+<p>এখনো কোনো Result প্রকাশ করা হয়নি।</p>
+</div>
+</section>
+
+<section id="login" class="page">
+<h2>Login / Register</h2>
+<div class="card">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="register()">Register</button>
+<button onclick="login()">Login</button>
+<button onclick="logout()">Logout</button>
+<p id="message"></p>
+</div>
+</section>
+
+<section id="wallet" class="page">
+<h2>Wallet</h2>
+<div class="card">
+<h3>Balance: 0 Points</h3>
+<p class="notice">এটি Demo Wallet। এখানে আসল টাকা লেনদেন হয় না।</p>
+</div>
+</section>
+
+<section id="chat" class="page">
+<h2>Club Chat</h2>
+<div class="card">
+<p>Chat ফিচার এখনো Demo অবস্থায় আছে।</p>
+</div>
+</section>
+
+<section id="admin" class="page">
+<h2>Admin Panel</h2>
+<div class="card">
+<p>Admin Panel প্রস্তুতির পর্যায়ে আছে।</p>
+<p class="notice">নিরাপদ Admin অনুমতি ছাড়া Tournament বা Wallet পরিবর্তন করা যাবে না।</p>
+</div>
+</section>
+</main>
+
+<footer>© 2026 CS FF CLUB</footer>
+
+<script type="module">
+import { auth } from "./firebase.js";
+import {
+createUserWithEmailAndPassword,
+signInWithEmailAndPassword,
+signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+window.showPage = function(id){
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+document.getElementById(id).classList.add("active");
+};
+
+window.register = async function(){
+try{
+await createUserWithEmailAndPassword(auth,
+document.getElementById("email").value,
+document.getElementById("password").value);
+document.getElementById("message").textContent="Registration successful!";
+}catch(e){
+document.getElementById("message").textContent=e.message;
+}
+};
+
+window.login = async function(){
+try{
+await signInWithEmailAndPassword(auth,
+document.getElementById("email").value,
+document.getElementById("password").value);
+document.getElementById("message").textContent="Login successful!";
+}catch(e){
+document.getElementById("message").textContent=e.message;
+}
+};
+
+window.logout = async function(){
+try{
+await signOut(auth);
+document.getElementById("message").textContent="Logged out.";
+}catch(e){
+document.getElementById("message").textContent=e.message;
+}
+};
+</script>
+
+</body>
+</html>
