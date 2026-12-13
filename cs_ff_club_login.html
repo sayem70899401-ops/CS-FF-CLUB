@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050816">
+  <title>CS FF CLUB | Login</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#10245e 0,#070d20 38%,#03050d 78%);color:#f4f7ff;font-family:Arial,"Noto Sans Bengali",sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+    .wrap{width:100%;max-width:440px}
+    .brand{text-align:center;margin-bottom:22px}
+    .logo{width:76px;height:76px;margin:0 auto 12px;border-radius:22px;border:1px solid #3974ff;display:grid;place-items:center;background:linear-gradient(145deg,#142b78,#05091b);box-shadow:0 0 28px #174dff88;font-weight:900;font-size:25px;letter-spacing:-2px}
+    .brand h1{font-size:24px;margin:0;letter-spacing:1.5px}
+    .brand p{margin:7px 0 0;color:#8e9ab8;font-size:11px;letter-spacing:3px}
+    .card{background:linear-gradient(160deg,#101a35ee,#080d1bee);border:1px solid #203b85;border-radius:23px;padding:25px;box-shadow:0 18px 55px #0009,0 0 25px #1248ff22}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#050916;border-radius:13px;margin-bottom:23px}
+    .tab{border:0;border-radius:10px;padding:12px;background:transparent;color:#8794b4;font-weight:700;cursor:pointer}
+    .tab.active{background:linear-gradient(100deg,#174bff,#2636dc);color:white;box-shadow:0 5px 18px #174bff55}
+    h2{margin:0 0 7px;font-size:23px}
+    .sub{color:#9aa6c4;font-size:13px;margin:0 0 22px;line-height:1.5}
+    label{display:block;font-size:13px;color:#c8d2ee;margin:15px 0 8px}
+    input{width:100%;border:1px solid #26365f;background:#070c1b;color:white;padding:14px 14px;border-radius:12px;outline:none;font-size:15px}
+    input:focus{border-color:#4777ff;box-shadow:0 0 0 3px #2458ff22}
+    .password{position:relative}
+    .password input{padding-right:65px}
+    .toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:#17244a;color:#b8c9ff;border-radius:8px;padding:7px 9px;cursor:pointer}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 20px;font-size:12px;color:#aeb9d4}
+    .remember{display:flex;align-items:center;gap:7px;margin:0}
+    .remember input{width:15px;height:15px;accent-color:#315cff}
+    a{color:#7194ff;text-decoration:none}
+    .primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(100deg,#174bff,#302ee8);color:white;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px #174bff44}
+    .primary:active{transform:scale(.99)}
+    .notice{display:none;margin-top:15px;padding:11px;border-radius:10px;background:#102c27;border:1px solid #176b50;color:#8df0c4;font-size:12px;line-height:1.5}
+    .fine{color:#7886a8;text-align:center;font-size:11px;line-height:1.6;margin:18px 5px 0}
+    .hidden{display:none}
+    @media(max-width:380px){.card{padding:19px}.brand h1{font-size:21px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <div class="logo">CS</div>
+      <h1>CS FF CLUB</h1>
+      <p>TOURNAMENT PLATFORM</p>
+    </header>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" id="loginTab" type="button">LOGIN</button>
+        <button class="tab" id="signupTab" type="button">SIGN UP</button>
+      </div>
+
+      <form id="authForm">
+        <div id="loginFields">
+          <h2>Welcome Back!</h2>
+          <p class="sub">তোমার অ্যাকাউন্টে প্রবেশ করো</p>
+          <label for="loginUser">Email or Username</label>
+          <input id="loginUser" type="text" placeholder="তোমার ইমেইল বা ইউজারনেম" autocomplete="username" required>
+          <label for="loginPass">Password</label>
+          <div class="password">
+            <input id="loginPass" type="password" placeholder="তোমার পাসওয়ার্ড" autocomplete="current-password" required>
+            <button class="toggle" type="button" data-toggle="loginPass">Show</button>
+          </div>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="remember"> Remember Me</label>
+            <a href="#" id="forgot">Forgot Password?</a>
+          </div>
+          <button class="primary" type="submit">LOGIN →</button>
+        </div>
+
+        <div id="signupFields" class="hidden">
+          <h2>Create Account</h2>
+          <p class="sub">CS FF CLUB-এ নতুন অ্যাকাউন্ট তৈরি করো</p>
+          <label for="newName">Player Name</label>
+          <input id="newName" type="text" placeholder="তোমার Player Name" autocomplete="nickname">
+          <label for="newEmail">Email Address</label>
+          <input id="newEmail" type="email" placeholder="name@example.com" autocomplete="email">
+          <label for="newPass">Password</label>
+          <div class="password">
+            <input id="newPass" type="password" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password">
+            <button class="toggle" type="button" data-toggle="newPass">Show</button>
+          </div>
+          <label for="confirmPass">Confirm Password</label>
+          <div class="password">
+            <input id="confirmPass" type="password" placeholder="আবার পাসওয়ার্ড লেখো" autocomplete="new-password">
+            <button class="toggle" type="button" data-toggle="confirmPass">Show</button>
+          </div>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="terms"> I agree to the demo terms</label>
+          </div>
+          <button class="primary" type="submit">CREATE ACCOUNT →</button>
+        </div>
+        <div class="notice" id="notice" role="status"></div>
+      </form>
+    </section>
+    <p class="fine">এটি শুধু Front-end demo। এখনো আসল Login, Account তৈরি বা Password Recovery চালু নয়। বাস্তব অ্যাকাউন্টের জন্য নিরাপদ backend ও database যুক্ত করতে হবে।</p>
+  </main>
+
+  <script>
+    const loginTab = document.getElementById('loginTab');
+    const signupTab = document.getElementById('signupTab');
+    const loginFields = document.getElementById('loginFields');
+    const signupFields = document.getElementById('signupFields');
+    const notice = document.getElementById('notice');
+    let mode = 'login';
+
+    function showMode(next) {
+      mode = next;
+      loginFields.classList.toggle('hidden', mode !== 'login');
+      signupFields.classList.toggle('hidden', mode !== 'signup');
+      loginTab.classList.toggle('active', mode === 'login');
+      signupTab.classList.toggle('active', mode === 'signup');
+      notice.style.display = 'none';
+    }
+    loginTab.addEventListener('click', () => showMode('login'));
+    signupTab.addEventListener('click', () => showMode('signup'));
+
+    document.querySelectorAll('[data-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        const field = document.getElementById(button.dataset.toggle);
+        field.type = field.type === 'password' ? 'text' : 'password';
+        button.textContent = field.type === 'password' ? 'Show' : 'Hide';
+      });
+    });
+
+    document.getElementById('forgot').addEventListener('click', event => {
+      event.preventDefault();
+      notice.textContent = 'Password recovery এখনো চালু নয়। Backend যুক্ত করার পর এটি কাজ করবে।';
+      notice.style.display = 'block';
+    });
+
+    document.getElementById('authForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (mode === 'signup') {
+        const password = document.getElementById('newPass').value;
+        const confirm = document.getElementById('confirmPass').value;
+        if (password.length < 8) {
+          notice.textContent = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
+        } else if (password !== confirm) {
+          notice.textContent = 'দুটি পাসওয়ার্ড মিলছে না। আবার চেষ্টা করো।';
+        } else if (!document.getElementById('terms').checked) {
+          notice.textContent = 'চালিয়ে যেতে Demo Terms-এ সম্মতি দাও।';
+        } else {
+          notice.textContent = 'Demo form ঠিক আছে! আসল অ্যাকাউন্ট তৈরি করতে এখনো backend সংযুক্ত করা হয়নি।';
+        }
+      } else {
+        notice.textContent = 'এটি Login UI demo। আসল Login চালু করতে backend সংযুক্ত করতে হবে।';
+      }
+      notice.style.display = 'block';
+    });
+  </script>
+</body>
+</html>
