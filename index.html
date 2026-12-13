@@ -1,263 +1,154 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#050711" />
-  <title>CS FF CLUB | Tournament</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#050816">
+  <title>CS FF CLUB | Login</title>
   <style>
-    :root {
-      --bg: #050711;
-      --panel: #101426;
-      --panel-2: #151c33;
-      --blue: #1648ff;
-      --cyan: #00c8ff;
-      --text: #f5f7ff;
-      --muted: #929bb8;
-      --green: #00d68f;
-      --line: rgba(61, 103, 255, .35);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; color: var(--text); background:
-        radial-gradient(circle at 50% -10%, rgba(0, 72, 255, .22), transparent 34%),
-        var(--bg);
-      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
-    }
-    button { font: inherit; cursor: pointer; }
-    .app { max-width: 1100px; margin: auto; min-height: 100vh; padding: 18px 16px 92px; }
-    header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; }
-    .brand { display:flex; align-items:center; gap:11px; min-width:0; }
-    .logo {
-      width:48px; height:48px; display:grid; place-items:center; flex:none;
-      border:1px solid #2874ff; border-radius:15px;
-      background:linear-gradient(145deg,#112c83,#050817 70%);
-      box-shadow:0 0 22px rgba(0,91,255,.35); font-weight:1000; color:#fff;
-      letter-spacing:-2px;
-    }
-    .brand h1 { font-size:17px; margin:0; letter-spacing:1px; }
-    .brand small { color:var(--muted); font-size:10px; letter-spacing:2px; }
-    .balance { border:1px solid var(--line); border-radius:13px; padding:10px 13px; background:#0c1224; font-weight:800; white-space:nowrap; }
-    .balance span { color:#55a5ff; }
-    .welcome { padding:22px; border:1px solid #214fff; border-radius:22px; background:
-      linear-gradient(115deg,rgba(18,57,177,.88),rgba(5,12,34,.94) 65%),
-      var(--panel); box-shadow:0 10px 35px rgba(0,45,190,.16); overflow:hidden; }
-    .welcome p { margin:0 0 7px; color:#b9caff; }
-    .welcome h2 { margin:0; font-size:clamp(24px,5vw,38px); line-height:1.2; }
-    .welcome .sub { margin-top:10px; color:#c5d2ff; max-width:580px; }
-    .section-title { margin:27px 0 13px; display:flex; align-items:center; gap:9px; font-size:17px; }
-    .section-title:before { content:""; width:4px; height:20px; border-radius:5px; background:var(--blue); box-shadow:0 0 12px var(--blue); }
-    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
-    .mode, .match, .panel { border:1px solid var(--line); border-radius:17px; background:linear-gradient(145deg,#11182d,#090d19); }
-    .mode { padding:20px 14px; text-align:center; transition:.2s; }
-    .mode:hover { transform:translateY(-2px); border-color:#4384ff; }
-    .mode .symbol { font-size:28px; margin-bottom:7px; }
-    .mode strong { display:block; letter-spacing:.5px; }
-    .mode small { color:var(--green); display:block; margin-top:6px; }
-    .match { padding:16px; margin-bottom:12px; }
-    .match-top { display:flex; justify-content:space-between; gap:10px; align-items:flex-start; }
-    .match h3 { margin:0; font-size:15px; }
-    .match p { color:var(--muted); margin:5px 0 0; font-size:12px; }
-    .tag { color:#9fc0ff; border:1px solid #244bd1; border-radius:8px; padding:4px 7px; font-size:11px; white-space:nowrap; }
-    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; margin:15px 0; background:#202943; border:1px solid #202943; border-radius:12px; overflow:hidden; }
-    .stat { background:#0b1020; text-align:center; padding:11px 5px; }
-    .stat small { display:block; color:var(--muted); font-size:10px; }
-    .stat b { display:block; margin-top:5px; font-size:14px; }
-    .join-row { display:flex; align-items:center; gap:12px; }
-    .progress { flex:1; height:8px; border-radius:9px; background:#252d46; overflow:hidden; }
-    .progress i { display:block; height:100%; background:linear-gradient(90deg,#00c8ff,#244cff); border-radius:9px; }
-    .joined { font-size:11px; color:#7fa6ff; white-space:nowrap; }
-    .btn { border:0; border-radius:12px; padding:11px 16px; color:white; background:linear-gradient(100deg,#123dff,#245dff); font-weight:800; box-shadow:0 5px 18px rgba(20,75,255,.22); }
-    .btn:disabled { opacity:.45; cursor:not-allowed; }
-    .btn.secondary { background:#151d35; border:1px solid var(--line); box-shadow:none; }
-    .btn.full { width:100%; margin-top:12px; }
-    .page { display:none; }
-    .page.active { display:block; }
-    .panel { padding:18px; margin-bottom:13px; }
-    .profile-head { text-align:center; padding:26px 16px; }
-    .avatar { width:92px; height:92px; border-radius:50%; margin:0 auto 12px; display:grid; place-items:center; background:linear-gradient(145deg,#0c51ff,#11182b); border:3px solid #2c6cff; font-size:28px; font-weight:900; box-shadow:0 0 24px #123eff66; }
-    .profile-head h2 { margin:0; }
-    .profile-head p { color:var(--muted); margin:5px 0 15px; }
-    .three { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
-    .mini { background:#0b1020; border:1px solid #202943; border-radius:13px; padding:14px 5px; text-align:center; }
-    .mini b { display:block; font-size:19px; }
-    .mini small { color:var(--muted); font-size:10px; }
-    .menu-item { display:flex; justify-content:space-between; align-items:center; padding:15px 2px; border-bottom:1px solid #202943; }
-    .menu-item:last-child { border:0; }
-    .muted { color:var(--muted); }
-    .notice { color:#ffdb87; font-size:12px; line-height:1.6; }
-    nav { position:fixed; bottom:0; left:0; right:0; z-index:5; display:flex; justify-content:center; background:rgba(5,7,17,.94); border-top:1px solid #1a2854; backdrop-filter:blur(12px); }
-    .nav-inner { width:min(1100px,100%); display:grid; grid-template-columns:repeat(4,1fr); }
-    .nav-btn { background:none; border:0; color:#8993b2; padding:11px 5px 9px; font-size:11px; }
-    .nav-btn span { display:block; font-size:19px; margin-bottom:3px; }
-    .nav-btn.active { color:#4b7cff; font-weight:800; }
-    .modal-backdrop { position:fixed; inset:0; display:none; place-items:center; z-index:10; background:#000b; padding:18px; }
-    .modal-backdrop.show { display:grid; }
-    .modal { width:min(430px,100%); background:#10172b; border:1px solid #3267ff; border-radius:18px; padding:20px; box-shadow:0 0 35px #003cff55; }
-    .modal h3 { margin:0 0 8px; }
-    .modal p { color:var(--muted); font-size:13px; line-height:1.5; }
-    .modal-actions { display:flex; gap:9px; margin-top:16px; }
-    @media(min-width:720px) {
-      .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
-      .matches-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-      .match { margin:0; }
-    }
-    @media(max-width:380px) { .balance { font-size:12px; padding:9px; } .brand h1 { font-size:14px; } }
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#10245e 0,#070d20 38%,#03050d 78%);color:#f4f7ff;font-family:Arial,"Noto Sans Bengali",sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+    .wrap{width:100%;max-width:440px}
+    .brand{text-align:center;margin-bottom:22px}
+    .logo{width:76px;height:76px;margin:0 auto 12px;border-radius:22px;border:1px solid #3974ff;display:grid;place-items:center;background:linear-gradient(145deg,#142b78,#05091b);box-shadow:0 0 28px #174dff88;font-weight:900;font-size:25px;letter-spacing:-2px}
+    .brand h1{font-size:24px;margin:0;letter-spacing:1.5px}
+    .brand p{margin:7px 0 0;color:#8e9ab8;font-size:11px;letter-spacing:3px}
+    .card{background:linear-gradient(160deg,#101a35ee,#080d1bee);border:1px solid #203b85;border-radius:23px;padding:25px;box-shadow:0 18px 55px #0009,0 0 25px #1248ff22}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#050916;border-radius:13px;margin-bottom:23px}
+    .tab{border:0;border-radius:10px;padding:12px;background:transparent;color:#8794b4;font-weight:700;cursor:pointer}
+    .tab.active{background:linear-gradient(100deg,#174bff,#2636dc);color:white;box-shadow:0 5px 18px #174bff55}
+    h2{margin:0 0 7px;font-size:23px}
+    .sub{color:#9aa6c4;font-size:13px;margin:0 0 22px;line-height:1.5}
+    label{display:block;font-size:13px;color:#c8d2ee;margin:15px 0 8px}
+    input{width:100%;border:1px solid #26365f;background:#070c1b;color:white;padding:14px 14px;border-radius:12px;outline:none;font-size:15px}
+    input:focus{border-color:#4777ff;box-shadow:0 0 0 3px #2458ff22}
+    .password{position:relative}
+    .password input{padding-right:65px}
+    .toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:0;background:#17244a;color:#b8c9ff;border-radius:8px;padding:7px 9px;cursor:pointer}
+    .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:15px 0 20px;font-size:12px;color:#aeb9d4}
+    .remember{display:flex;align-items:center;gap:7px;margin:0}
+    .remember input{width:15px;height:15px;accent-color:#315cff}
+    a{color:#7194ff;text-decoration:none}
+    .primary{width:100%;border:0;border-radius:13px;padding:15px;background:linear-gradient(100deg,#174bff,#302ee8);color:white;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px #174bff44}
+    .primary:active{transform:scale(.99)}
+    .notice{display:none;margin-top:15px;padding:11px;border-radius:10px;background:#102c27;border:1px solid #176b50;color:#8df0c4;font-size:12px;line-height:1.5}
+    .fine{color:#7886a8;text-align:center;font-size:11px;line-height:1.6;margin:18px 5px 0}
+    .hidden{display:none}
+    @media(max-width:380px){.card{padding:19px}.brand h1{font-size:21px}}
   </style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <div class="logo">CS</div>
-        <div><h1>CS FF CLUB</h1><small>TOURNAMENT PLATFORM</small></div>
-      </div>
-      <div class="balance">🪙 <span id="headerPoints">500</span> PTS</div>
+  <main class="wrap">
+    <header class="brand">
+      <div class="logo">CS</div>
+      <h1>CS FF CLUB</h1>
+      <p>TOURNAMENT PLATFORM</p>
     </header>
 
-    <main>
-      <section class="page active" id="home">
-        <div class="welcome">
-          <p>WELCOME TO CS FF CLUB</p>
-          <h2>Play. Compete.<br>Become a Champion.</h2>
-          <div class="sub">তোমার পছন্দের ম্যাচ বেছে নাও, নিয়ম দেখো এবং ডেমো টুর্নামেন্টে অংশ নাও।</div>
-        </div>
-        <h2 class="section-title">BR MATCH</h2>
-        <div class="grid">
-          <button class="mode" onclick="showMatches('BR SOLO')"><div class="symbol">👤</div><strong>BR SOLO</strong><small>● Live matches</small></button>
-          <button class="mode" onclick="showMatches('BR DUO')"><div class="symbol">👥</div><strong>BR DUO</strong><small>● Live matches</small></button>
-          <button class="mode" onclick="showMatches('BR SQUAD')"><div class="symbol">🛡️</div><strong>BR SQUAD</strong><small>● Live matches</small></button>
-          <button class="mode" onclick="showMatches('CS 4V4')"><div class="symbol">⚔️</div><strong>CS 4V4</strong><small>● Live matches</small></button>
-        </div>
-        <h2 class="section-title">UPCOMING MATCHES</h2>
-        <div class="matches-grid" id="homeMatches"></div>
-      </section>
+    <section class="card">
+      <div class="tabs">
+        <button class="tab active" id="loginTab" type="button">LOGIN</button>
+        <button class="tab" id="signupTab" type="button">SIGN UP</button>
+      </div>
 
-      <section class="page" id="matches">
-        <h2 class="section-title">TOURNAMENTS</h2>
-        <p class="muted">ডেমো ম্যাচ — এখানে কোনো আসল টাকা লেনদেন হয় না।</p>
-        <div id="allMatches"></div>
-      </section>
-
-      <section class="page" id="results">
-        <h2 class="section-title">RESULTS & LEADERBOARD</h2>
-        <div class="panel">
-          <h3>🏆 Demo Leaderboard</h3>
-          <div class="menu-item"><span>🥇 Player Alpha</span><b>125 PTS</b></div>
-          <div class="menu-item"><span>🥈 Player Bravo</span><b>100 PTS</b></div>
-          <div class="menu-item"><span>🥉 Player Charlie</span><b>85 PTS</b></div>
-          <p class="notice">এগুলো নমুনা ডেটা। বাস্তব ম্যাচের ফলাফল নয়।</p>
+      <form id="authForm">
+        <div id="loginFields">
+          <h2>Welcome Back!</h2>
+          <p class="sub">তোমার অ্যাকাউন্টে প্রবেশ করো</p>
+          <label for="loginUser">Email or Username</label>
+          <input id="loginUser" type="text" placeholder="তোমার ইমেইল বা ইউজারনেম" autocomplete="username" required>
+          <label for="loginPass">Password</label>
+          <div class="password">
+            <input id="loginPass" type="password" placeholder="তোমার পাসওয়ার্ড" autocomplete="current-password" required>
+            <button class="toggle" type="button" data-toggle="loginPass">Show</button>
+          </div>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="remember"> Remember Me</label>
+            <a href="#" id="forgot">Forgot Password?</a>
+          </div>
+          <button class="primary" type="submit">LOGIN →</button>
         </div>
-      </section>
 
-      <section class="page" id="profile">
-        <div class="panel profile-head">
-          <div class="avatar">CS</div>
-          <h2>CS FF PLAYER</h2>
-          <p>Player ID: DEMO-0001</p>
-          <button class="btn secondary" onclick="editName()">Edit Profile</button>
+        <div id="signupFields" class="hidden">
+          <h2>Create Account</h2>
+          <p class="sub">CS FF CLUB-এ নতুন অ্যাকাউন্ট তৈরি করো</p>
+          <label for="newName">Player Name</label>
+          <input id="newName" type="text" placeholder="তোমার Player Name" autocomplete="nickname">
+          <label for="newEmail">Email Address</label>
+          <input id="newEmail" type="email" placeholder="name@example.com" autocomplete="email">
+          <label for="newPass">Password</label>
+          <div class="password">
+            <input id="newPass" type="password" placeholder="কমপক্ষে ৮ অক্ষর" autocomplete="new-password">
+            <button class="toggle" type="button" data-toggle="newPass">Show</button>
+          </div>
+          <label for="confirmPass">Confirm Password</label>
+          <div class="password">
+            <input id="confirmPass" type="password" placeholder="আবার পাসওয়ার্ড লেখো" autocomplete="new-password">
+            <button class="toggle" type="button" data-toggle="confirmPass">Show</button>
+          </div>
+          <div class="row">
+            <label class="remember"><input type="checkbox" id="terms"> I agree to the demo terms</label>
+          </div>
+          <button class="primary" type="submit">CREATE ACCOUNT →</button>
         </div>
-        <div class="three">
-          <div class="mini"><b>0</b><small>MATCHES</small></div>
-          <div class="mini"><b id="profilePoints">500</b><small>DEMO POINTS</small></div>
-          <div class="mini"><b>0</b><small>WINS</small></div>
-        </div>
-        <div class="panel" style="margin-top:14px">
-          <div class="menu-item"><span>👛 Demo Wallet</span><b id="walletPoints">500 PTS</b></div>
-          <div class="menu-item"><span>📜 All Rules</span><button class="btn secondary" onclick="openRules()">View</button></div>
-          <div class="menu-item"><span>🌐 Language</span><b>বাংলা</b></div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <nav><div class="nav-inner">
-    <button class="nav-btn active" data-page="home"><span>⌂</span>Home</button>
-    <button class="nav-btn" data-page="matches"><span>🎮</span>Matches</button>
-    <button class="nav-btn" data-page="results"><span>🏆</span>Results</button>
-    <button class="nav-btn" data-page="profile"><span>♙</span>Profile</button>
-  </div></nav>
-
-  <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this)closeModal()">
-    <div class="modal"><h3 id="modalTitle">Tournament</h3><p id="modalText"></p><div class="modal-actions"><button class="btn secondary" onclick="closeModal()">Close</button><button class="btn" id="modalConfirm">Continue</button></div></div>
-  </div>
+        <div class="notice" id="notice" role="status"></div>
+      </form>
+    </section>
+    <p class="fine">এটি CS FF CLUB-এর Login পেজ। Google/Gmail দিয়ে আসল Login চালু করতে Firebase Authentication সেটআপ ও এই HTML-এ Firebase configuration যোগ করতে হবে।</p>
+  </main>
 
   <script>
-    const demoMatches = [
-      {id:1001, name:"BR SOLO | NORMAL", type:"Solo", prize:100, points:20, map:"Bermuda", joined:18, total:48, time:"Today • 4:00 PM"},
-      {id:1002, name:"BR DUO | NORMAL", type:"Duo", prize:180, points:30, map:"Bermuda", joined:27, total:48, time:"Today • 5:00 PM"},
-      {id:1003, name:"BR SQUAD | CLASSIC", type:"Squad", prize:300, points:40, map:"Bermuda", joined:12, total:48, time:"Today • 6:00 PM"},
-      {id:1004, name:"CS 4V4 | CUSTOM", type:"Squad", prize:250, points:35, map:"Random", joined:32, total:48, time:"Tomorrow • 3:00 PM"}
-    ];
-    let points = 500;
-    let pendingMatch = null;
+    const loginTab = document.getElementById('loginTab');
+    const signupTab = document.getElementById('signupTab');
+    const loginFields = document.getElementById('loginFields');
+    const signupFields = document.getElementById('signupFields');
+    const notice = document.getElementById('notice');
+    let mode = 'login';
 
-    function matchCard(m) {
-      const pct = Math.round(m.joined / m.total * 100);
-      return `<article class="match">
-        <div class="match-top"><div><h3>${m.name}</h3><p>📅 ${m.time}</p></div><span class="tag">#${m.id}</span></div>
-        <div class="stats">
-          <div class="stat"><small>🏆 PRIZE</small><b>${m.prize} PTS</b></div>
-          <div class="stat"><small>👤 TYPE</small><b>${m.type}</b></div>
-          <div class="stat"><small>🎟️ ENTRY</small><b>${m.points} PTS</b></div>
-          <div class="stat"><small>🗺️ MAP</small><b>${m.map}</b></div>
-          <div class="stat"><small>👁️ POV</small><b>TPP</b></div>
-          <div class="stat"><small>👥 SLOTS</small><b>${m.total}</b></div>
-        </div>
-        <div class="join-row"><div class="progress"><i style="width:${pct}%"></i></div><span class="joined">${m.joined}/${m.total}</span>
-        <button class="btn" ${m.joined>=m.total?"disabled":""} onclick="askJoin(${m.id})">${m.joined>=m.total?"FULL":"JOIN"}</button></div>
-      </article>`;
+    function showMode(next) {
+      mode = next;
+      loginFields.classList.toggle('hidden', mode !== 'login');
+      signupFields.classList.toggle('hidden', mode !== 'signup');
+      loginTab.classList.toggle('active', mode === 'login');
+      signupTab.classList.toggle('active', mode === 'signup');
+      notice.style.display = 'none';
     }
-    function renderMatches() {
-      document.getElementById("homeMatches").innerHTML = demoMatches.slice(0,2).map(matchCard).join("");
-      document.getElementById("allMatches").innerHTML = demoMatches.map(matchCard).join("");
-    }
-    function showPage(id) {
-      document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
-      document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
-      window.scrollTo({top:0,behavior:"smooth"});
-    }
-    document.querySelectorAll(".nav-btn").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
-    function showMatches(type) {
-      showPage("matches");
-      if(type) {
-        const filtered=demoMatches.filter(m=>(type==="BR SOLO"&&m.type==="Solo")||(type==="BR DUO"&&m.type==="Duo")||(type==="BR SQUAD"&&m.type==="Squad")||(type==="CS 4V4"&&m.name.includes("CS")));
-        document.getElementById("allMatches").innerHTML=filtered.length?filtered.map(matchCard).join():"<p class='muted'>এই ক্যাটাগরিতে এখন কোনো ডেমো ম্যাচ নেই।</p>";
+    loginTab.addEventListener('click', () => showMode('login'));
+    signupTab.addEventListener('click', () => showMode('signup'));
+
+    document.querySelectorAll('[data-toggle]').forEach(button => {
+      button.addEventListener('click', () => {
+        const field = document.getElementById(button.dataset.toggle);
+        field.type = field.type === 'password' ? 'text' : 'password';
+        button.textContent = field.type === 'password' ? 'Show' : 'Hide';
+      });
+    });
+
+    document.getElementById('forgot').addEventListener('click', event => {
+      event.preventDefault();
+      notice.textContent = 'Password recovery এখনো চালু নয়। Backend যুক্ত করার পর এটি কাজ করবে।';
+      notice.style.display = 'block';
+    });
+
+    document.getElementById('authForm').addEventListener('submit', event => {
+      event.preventDefault();
+      if (mode === 'signup') {
+        const password = document.getElementById('newPass').value;
+        const confirm = document.getElementById('confirmPass').value;
+        if (password.length < 8) {
+          notice.textContent = 'পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।';
+        } else if (password !== confirm) {
+          notice.textContent = 'দুটি পাসওয়ার্ড মিলছে না। আবার চেষ্টা করো।';
+        } else if (!document.getElementById('terms').checked) {
+          notice.textContent = 'চালিয়ে যেতে Demo Terms-এ সম্মতি দাও।';
+        } else {
+          notice.textContent = 'Demo form ঠিক আছে! আসল অ্যাকাউন্ট তৈরি করতে এখনো backend সংযুক্ত করা হয়নি।';
+        }
+      } else {
+        notice.textContent = 'এটি Login UI demo। আসল Login চালু করতে backend সংযুক্ত করতে হবে।';
       }
-    }
-    function askJoin(id) {
-      const m=demoMatches.find(x=>x.id===id); if(!m)return;
-      pendingMatch=m;
-      document.getElementById("modalTitle").textContent="Join "+m.name+"?";
-      document.getElementById("modalText").textContent=`এটি একটি ডেমো বুকিং। ${m.points} ডেমো পয়েন্ট ব্যবহার হবে। কোনো আসল টাকা নেওয়া হবে না।`;
-      document.getElementById("modalConfirm").textContent="Confirm Demo Join";
-      document.getElementById("modalConfirm").onclick=confirmJoin;
-      document.getElementById("modalBackdrop").classList.add("show");
-    }
-    function confirmJoin() {
-      if(!pendingMatch)return;
-      if(points<pendingMatch.points){document.getElementById("modalText").textContent="পর্যাপ্ত ডেমো পয়েন্ট নেই।";return;}
-      if(pendingMatch.joined>=pendingMatch.total)return;
-      points-=pendingMatch.points; pendingMatch.joined++;
-      updatePoints(); renderMatches(); closeModal();
-      showPage("matches");
-    }
-    function updatePoints() {
-      ["headerPoints","profilePoints","walletPoints"].forEach(id=>document.getElementById(id).textContent=id==="walletPoints"?points+" PTS":points);
-    }
-    function openRules() {
-      document.getElementById("modalTitle").textContent="Tournament Rules";
-      document.getElementById("modalText").textContent="১. ম্যাচ শুরুর আগে নিয়ম পড়ুন। ২. ভদ্র আচরণ করুন। ৩. কোনো ধরনের চিট বা অনৈতিক সুবিধা ব্যবহার করবেন না। ৪. সমস্যা হলে অ্যাডমিনকে জানান।";
-      document.getElementById("modalConfirm").textContent="ঠিক আছে";
-      document.getElementById("modalConfirm").onclick=closeModal;
-      document.getElementById("modalBackdrop").classList.add("show");
-    }
-    function editName() {
-      const name=prompt("তোমার Player Name লিখো:","CS FF PLAYER");
-      if(name && name.trim()) document.querySelector(".profile-head h2").textContent=name.trim().slice(0,24);
-    }
-    function closeModal(){document.getElementById("modalBackdrop").classList.remove("show");pendingMatch=null;}
-    renderMatches(); updatePoints();
+      notice.style.display = 'block';
+    });
   </script>
 </body>
 </html>
