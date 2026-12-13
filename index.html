@@ -144,6 +144,18 @@ document.getElementById("message").textContent=e.message;
 }
 };
 </script>
+<div class="card">
+  <h2>My Account</h2>
+  <p id="loginStatus">তুমি এখনো Login করোনি।</p>
+</div>
 
+<script type="module">
+import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+onAuthStateChanged(auth, (user) => {
+  document.getElementById("loginStatus").textContent =
+    user ? "Login হয়েছে: " + user.email : "Login করা হয়নি";
+});
+</script>
 </body>
 </html>
