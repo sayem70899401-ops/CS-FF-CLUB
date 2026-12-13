@@ -3,75 +3,51 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CS FF CLUB</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0b1020;color:white;font-family:Arial}
-header{text-align:center;padding:22px;background:#17223b}
-header h1{color:orange}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:12px;background:#111a2d}
-button{background:orange;color:black;border:0;padding:12px;border-radius:7px;font-weight:bold;cursor:pointer}
-main{max-width:800px;margin:auto;padding:15px}
-.page{display:none}
-.page.active{display:block}
-.card{background:#17223b;padding:18px;margin:12px 0;border-radius:12px}
-h2{color:orange}
-input{width:100%;padding:13px;margin:7px 0;border-radius:7px;border:0}
-p{line-height:1.5}
-#status{color:#8df5a5}
-footer{text-align:center;padding:20px;color:#aaa}
+header{text-align:center;background:#17223b;padding:20px}
+h1,h2{color:orange}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px;background:#111a2d}
+button{padding:11px;background:orange;color:#111;border:0;border-radius:7px;font-weight:bold;margin:4px}
+main{max-width:800px;margin:auto;padding:14px}
+.page{display:none}.active{display:block}
+.card{background:#17223b;padding:16px;margin:12px 0;border-radius:10px}
+input{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
+.small{color:#b9c3d6}
 </style>
 </head>
 <body>
-
 <header>
 <h1>CS FF CLUB</h1>
 <p>Free Fire Tournament Platform</p>
 </header>
-
 <nav>
-<button onclick="showPage('home')">Home</button>
-<button onclick="showPage('matches')">Tournament</button>
-<button onclick="showPage('results')">Results</button>
-<button onclick="showPage('login')">Login</button>
-<button onclick="showPage('account')">My Account</button>
-<button onclick="showPage('wallet')">Wallet</button>
-<button onclick="showPage('chat')">Chat</button>
-<button onclick="showPage('admin')">Admin</button>
+<button onclick="page('home')">Home</button>
+<button onclick="page('matches')">Tournament</button>
+<button onclick="page('login')">Login</button>
+<button onclick="page('account')">My Account</button>
+<button onclick="page('admin')">Admin</button>
 </nav>
-
 <main>
-
 <section id="home" class="page active">
 <div class="card">
 <h2>Welcome to CS FF CLUB</h2>
 <p>আমাদের Free Fire Tournament-এ স্বাগতম!</p>
-<button onclick="showPage('matches')">Tournament দেখুন</button>
-</div>
-<div class="card">
-<p id="homeStatus">তুমি এখনো Login করোনি।</p>
 </div>
 </section>
 
 <section id="matches" class="page">
-<div class="card">
-<h2>Tournaments</h2>
-<p>এখনো কোনো Tournament যোগ করা হয়নি।</p>
-</div>
-</section>
-
-<section id="results" class="page">
-<div class="card">
-<h2>Results</h2>
-<p>এখনো কোনো Result প্রকাশ করা হয়নি।</p>
-</div>
+<h2>All Tournaments</h2>
+<div id="matchList">লোড হচ্ছে...</div>
 </section>
 
 <section id="login" class="page">
 <div class="card">
 <h2>Login / Register</h2>
-<input id="email" type="email" placeholder="Email Address">
+<input id="email" type="email" placeholder="Email">
 <input id="password" type="password" placeholder="Password">
 <button onclick="registerUser()">Register</button>
 <button onclick="loginUser()">Login</button>
@@ -82,39 +58,31 @@ footer{text-align:center;padding:20px;color:#aaa}
 <section id="account" class="page">
 <div class="card">
 <h2>My Account</h2>
-<p id="status">Login Status যাচাই হচ্ছে...</p>
+<p id="accountStatus">Login করা হয়নি।</p>
 <button onclick="logoutUser()">Logout</button>
-</div>
-</section>
-
-<section id="wallet" class="page">
-<div class="card">
-<h2>Wallet</h2>
-<p>Demo Balance: 0 Points</p>
-<p>এখানে আসল টাকা লেনদেন হয় না।</p>
-</div>
-</section>
-
-<section id="chat" class="page">
-<div class="card">
-<h2>Club Chat</h2>
-<p>Chat ফিচার এখনো তৈরি হচ্ছে।</p>
 </div>
 </section>
 
 <section id="admin" class="page">
 <div class="card">
 <h2>Admin Panel</h2>
-<p>Admin অনুমতি সেটআপ করার পর এখানে Tournament পরিচালনা করা যাবে।</p>
+<p id="adminStatus">Admin অনুমতি যাচাই হচ্ছে...</p>
+<div id="adminForm" hidden>
+<input id="tName" placeholder="Tournament Name">
+<input id="tFee" type="number" min="0" placeholder="Entry Fee (শুধু প্রদর্শনের জন্য)">
+<input id="tDate" type="date">
+<button onclick="addTournament()">Add Tournament</button>
+<p id="adminMessage"></p>
+</div>
 </div>
 </section>
-
 </main>
-
-<footer>© 2026 CS FF CLUB</footer>
+<footer class="small" style="text-align:center;padding:20px">
+© 2026 CS FF CLUB
+</footer>
 
 <script type="module">
-import { auth } from "./firebase.js";
+import {auth,db} from "./firebase.js";
 import {
 createUserWithEmailAndPassword,
 signInWithEmailAndPassword,
@@ -122,57 +90,118 @@ signOut,
 onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-window.showPage = function(id){
-document.querySelectorAll(".page").forEach(p=>{
-p.classList.remove("active");
-});
+import {
+collection,addDoc,deleteDoc,doc,onSnapshot,
+query,orderBy,serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+// এখানে নিজের Register করা Gmail বসাবে
+const ADMIN_EMAIL = "sayem70899401@gmail.com";
+
+window.page = function(id){
+document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
 document.getElementById(id).classList.add("active");
 };
 
 window.registerUser = async function(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
 try{
-await createUserWithEmailAndPassword(auth,email,password);
-document.getElementById("message").textContent="Register সফল হয়েছে!";
-}catch(error){
-document.getElementById("message").textContent=error.message;
-}
+await createUserWithEmailAndPassword(
+auth,email.value.trim(),password.value
+);
+message.textContent="Register সফল হয়েছে!";
+}catch(e){message.textContent=e.message;}
 };
 
 window.loginUser = async function(){
-const email=document.getElementById("email").value.trim();
-const password=document.getElementById("password").value;
 try{
-await signInWithEmailAndPassword(auth,email,password);
-document.getElementById("message").textContent="Login successful!";
-showPage("account");
-}catch(error){
-document.getElementById("message").textContent=error.message;
-}
+await signInWithEmailAndPassword(
+auth,email.value.trim(),password.value
+);
+message.textContent="Login successful!";
+page("account");
+}catch(e){message.textContent=e.message;}
 };
 
 window.logoutUser = async function(){
-try{
-await signOut(auth);
-showPage("login");
-}catch(error){
-document.getElementById("status").textContent=error.message;
-}
+try{await signOut(auth);page("login");}
+catch(e){message.textContent=e.message;}
 };
 
-onAuthStateChanged(auth,(user)=>{
-const status=document.getElementById("status");
-const homeStatus=document.getElementById("homeStatus");
-if(user){
-status.textContent="Login হয়েছে: "+user.email;
-homeStatus.textContent="তুমি Login করেছো: "+user.email;
-}else{
-status.textContent="তুমি এখনো Login করোনি।";
-homeStatus.textContent="তুমি এখনো Login করোনি।";
-}
-});
-</script>
+onAuthStateChanged(auth,user=>{
+accountStatus.textContent=user?
+"Login হয়েছে: "+user.email:"Login করা হয়নি।";
 
+const isAdmin=user &&
+user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+
+adminStatus.textContent=isAdmin?
+"Admin হিসেবে প্রবেশ করা হয়েছে।":
+"Admin অনুমতি নেই।";
+
+adminForm.hidden=!isAdmin;
+});
+
+const matchesRef=collection(db,"matches");
+
+onSnapshot(query(matchesRef,orderBy("createdAt","desc")),snapshot=>{
+matchList.innerHTML="";
+if(snapshot.empty){
+matchList.innerHTML="<div class='card'>এখনো Tournament যোগ করা হয়নি।</div>";
+return;
+}
+snapshot.forEach(item=>{
+const m=item.data();
+const card=document.createElement("div");
+card.className="card";
+const title=document.createElement("h3");
+title.textContent=m.name||"Tournament";
+const fee=document.createElement("p");
+fee.textContent="Entry Fee: "+(m.fee??0)+" BDT";
+const date=document.createElement("p");
+date.textContent="Match Date: "+(m.date||"নির্ধারিত নয়");
+card.append(title,fee,date);
+if(auth.currentUser &&
+auth.currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+const del=document.createElement("button");
+del.textContent="Delete";
+del.onclick=async()=>{
+if(confirm("এই Tournament মুছবে?")){
+try{await deleteDoc(doc(db,"matches",item.id));}
+catch(e){alert(e.message);}
+}
+};
+card.append(del);
+}
+matchList.append(card);
+});
+});
+
+window.addTournament=async function(){
+const user=auth.currentUser;
+if(!user||user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+adminMessage.textContent="Admin অনুমতি নেই।";
+return;
+}
+const name=tName.value.trim();
+const fee=Number(tFee.value);
+const date=tDate.value;
+if(!name||!date||tFee.value===""||fee<0){
+adminMessage.textContent="সব তথ্য সঠিকভাবে পূরণ করো।";
+return;
+}
+try{
+await addDoc(matchesRef,{
+name:name,fee:fee,date:date,
+createdAt:serverTimestamp()
+});
+adminMessage.textContent="Tournament যোগ হয়েছে!";
+tName.value="";
+tFee.value="";
+tDate.value="";
+}catch(e){
+adminMessage.textContent="সমস্যা: "+e.message;
+}
+};
+</script>
 </body>
 </html>
