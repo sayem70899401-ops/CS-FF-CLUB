@@ -3,24 +3,30 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CS FF CLUB</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:white;font-family:Arial}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
 header{text-align:center;background:#17223b;padding:20px}
 h1,h2{color:orange}
-nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px;background:#111a2d}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:12px;background:#111a2d}
 button{padding:11px;background:orange;color:#111;border:0;border-radius:7px;font-weight:bold;margin:4px;cursor:pointer}
 button:disabled{opacity:.5}
 main{max-width:800px;margin:auto;padding:14px}
-.page{display:none}.active{display:block}
+.page{display:none}
+.page.active{display:block}
 .card{background:#17223b;padding:16px;margin:12px 0;border-radius:10px}
 input,select{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 .small{color:#b9c3d6}
 .danger{background:#d94343;color:white}
+.success{color:#55dd88}
+.error{color:#ff7777}
+hr{border-color:#39445a}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -31,7 +37,7 @@ input,select{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 <nav>
 <button onclick="page('home')">Home</button>
 <button onclick="page('matches')">Tournament</button>
-<button onclick="page('login')">Login</button>
+<button onclick="page('login')">Login / Register</button>
 <button onclick="page('account')">My Account</button>
 <button onclick="page('admin')">Admin</button>
 </nav>
@@ -42,21 +48,24 @@ input,select{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 <div class="card">
 <h2>Welcome to CS FF CLUB</h2>
 <p>আমাদের Free Fire Tournament-এ স্বাগতম!</p>
+<button onclick="page('matches')">Tournament দেখুন</button>
 </div>
 </section>
 
 <section id="matches" class="page">
 <h2>All Tournaments</h2>
-<div id="matchList">লোড হচ্ছে...</div>
+<div id="matchList">Tournament লোড হচ্ছে...</div>
 </section>
 
 <section id="login" class="page">
 <div class="card">
 <h2>Login / Register</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password (কমপক্ষে ৬ অক্ষর)">
+
 <button onclick="registerUser()">Register</button>
 <button onclick="loginUser()">Login</button>
+
 <p id="message"></p>
 </div>
 </section>
@@ -75,27 +84,31 @@ input,select{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 <p id="adminStatus">Admin অনুমতি যাচাই হচ্ছে...</p>
 
 <div id="adminForm" hidden>
-<h3>নতুন Tournament</h3>
+<hr>
+<h3>নতুন Tournament তৈরি</h3>
+
 <input id="tName" placeholder="Tournament Name">
 
 <label>Match Type</label>
-<select id="tType">
+<select id="tType" onchange="toggleCustomLimit()">
 <option value="CS">CS - ৮ জন</option>
 <option value="BR">BR - ৪৮ জন</option>
 <option value="Lone Wolf">Lone Wolf - ২ জন</option>
 <option value="Custom">Custom Match</option>
 </select>
 
-<input id="tLimit" type="number" min="1" max="100"
-placeholder="Custom Player Limit">
+<div id="customLimitBox" hidden>
+<input id="tLimit" type="number" min="1" max="100" placeholder="Player Limit">
+</div>
 
 <input id="tFee" type="number" min="0" placeholder="Entry Fee">
 <input id="tDate" type="date">
 
 <button onclick="addTournament()">Add Tournament</button>
 <p id="adminMessage"></p>
+
 <hr>
-<h3>Joined Players দেখতে Tournament নির্বাচন করো</h3>
+<h3>Manage Tournaments</h3>
 <div id="adminMatches"></div>
 <div id="playerList"></div>
 </div>
@@ -108,315 +121,427 @@ placeholder="Custom Player Limit">
 © 2026 CS FF CLUB
 </footer>
 
-<script type="module">
-import {auth,db} from "./firebase.js";
+<!-- Navigation Firebase-এর ওপর নির্ভর করবে না -->
+<script>
+window.page = function(id){
+  document.querySelectorAll(".page").forEach(function(x){
+    x.classList.remove("active");
+  });
+  var section = document.getElementById(id);
+  if(section) section.classList.add("active");
+};
 
-import {
+window.toggleCustomLimit = function(){
+  var type = document.getElementById("tType").value;
+  document.getElementById("customLimitBox").hidden = type !== "Custom";
+};
+</script>
+
+<script type="module">
+(async function(){
+
+try{
+
+const {auth,db} = await import("./firebase.js");
+
+const A = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+const F = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+
+const {
 createUserWithEmailAndPassword,
 signInWithEmailAndPassword,
 signOut,
 onAuthStateChanged
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+} = A;
 
-import {
+const {
 collection,addDoc,deleteDoc,doc,onSnapshot,
-query,serverTimestamp,getDoc,setDoc,updateDoc,
-runTransaction
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+serverTimestamp,runTransaction,getDocs,updateDoc
+} = F;
 
-const ADMIN_EMAIL="sayem70899401@gmail.com";
-const matchesRef=collection(db,"matches");
+const ADMIN_EMAIL = "sayem70899401@gmail.com";
+const matchesRef = collection(db,"matches");
 
-const $=id=>document.getElementById(id);
+const $ = id => document.getElementById(id);
 
-let isAdmin=false;
-let currentMatches=[];
+let isAdmin = false;
+let currentMatches = [];
+let loading = true;
 
-window.page=function(id){
-document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
-$(id).classList.add("active");
-};
-
-window.registerUser=async function(){
-try{
-await createUserWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-$("message").textContent="Register সফল হয়েছে!";
-}catch(e){$("message").textContent=e.message;}
-};
-
-window.loginUser=async function(){
-try{
-await signInWithEmailAndPassword(
-auth,$("email").value.trim(),$("password").value
-);
-$("message").textContent="Login সফল হয়েছে!";
-page("account");
-}catch(e){$("message").textContent=e.message;}
-};
-
-window.logoutUser=async function(){
-try{
-await signOut(auth);
-page("login");
-}catch(e){alert(e.message);}
-};
-
-onAuthStateChanged(auth,user=>{
-$("accountStatus").textContent=user?
-"Login হয়েছে: "+user.email:"Login করা হয়নি।";
-
-isAdmin=!!user&&user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase();
-
-$("adminStatus").textContent=isAdmin?
-"Admin হিসেবে প্রবেশ করা হয়েছে।":"Admin অনুমতি নেই।";
-
-$("adminForm").hidden=!isAdmin;
-
-renderMatches();
-});
-
-function defaultLimit(type){
-if(type==="CS")return 8;
-if(type==="BR")return 48;
-if(type==="Lone Wolf")return 2;
-return 0;
+function showMessage(id,text,type){
+  $(id).textContent = text;
+  $(id).className = type || "";
 }
 
-onSnapshot(query(matchesRef),snapshot=>{
-currentMatches=snapshot.docs.map(d=>({id:d.id,...d.data()}));
-renderMatches();
-renderAdminMatches();
-},error=>{
-$("matchList").textContent="সমস্যা: "+error.message;
+window.registerUser = async function(){
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || password.length < 6){
+    showMessage("message","সঠিক Email এবং কমপক্ষে ৬ অক্ষরের Password দাও।","error");
+    return;
+  }
+
+  try{
+    await createUserWithEmailAndPassword(auth,email,password);
+    showMessage("message","Register সফল হয়েছে!","success");
+  }catch(e){
+    showMessage("message","সমস্যা: "+e.message,"error");
+  }
+};
+
+window.loginUser = async function(){
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if(!email || !password){
+    showMessage("message","Email ও Password দাও।","error");
+    return;
+  }
+
+  try{
+    await signInWithEmailAndPassword(auth,email,password);
+    showMessage("message","Login সফল হয়েছে!","success");
+    window.page("account");
+  }catch(e){
+    showMessage("message","Login সমস্যা: "+e.message,"error");
+  }
+};
+
+window.logoutUser = async function(){
+  try{
+    await signOut(auth);
+    window.page("login");
+  }catch(e){
+    alert(e.message);
+  }
+};
+
+function defaultLimit(type){
+  if(type==="CS") return 8;
+  if(type==="BR") return 48;
+  if(type==="Lone Wolf") return 2;
+  return 0;
+}
+
+onAuthStateChanged(auth,user=>{
+  $("accountStatus").textContent = user
+    ? "Login হয়েছে: "+user.email
+    : "Login করা হয়নি।";
+
+  isAdmin = !!user &&
+    user.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+  $("adminStatus").textContent = isAdmin
+    ? "Admin হিসেবে প্রবেশ করা হয়েছে।"
+    : "Admin অনুমতি নেই।";
+
+  $("adminForm").hidden = !isAdmin;
+  renderMatches();
+  renderAdminMatches();
 });
 
 function renderMatches(){
-if(!currentMatches.length){
-$("matchList").innerHTML="<div class='card'>এখনো Tournament যোগ করা হয়নি।</div>";
-return;
+
+  if(loading){
+    $("matchList").textContent = "Tournament লোড হচ্ছে...";
+    return;
+  }
+
+  if(!currentMatches.length){
+    $("matchList").innerHTML =
+      "<div class='card'>এখনো Tournament যোগ করা হয়নি।</div>";
+    return;
+  }
+
+  $("matchList").innerHTML = "";
+
+  currentMatches.forEach(m=>{
+
+    const limit = Number(m.maxPlayers || defaultLimit(m.matchType) || 0);
+    const joined = Number(m.joinedCount || 0);
+    const full = limit > 0 && joined >= limit;
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = m.name || m.tournamentName || "Tournament";
+
+    const details = document.createElement("p");
+    details.textContent =
+      "Match: "+(m.matchType || "নির্ধারিত নয়")+
+      " | Entry Fee: "+(m.fee ?? m.entryFee ?? 0)+" BDT"+
+      " | Date: "+(m.date || "নির্ধারিত নয়");
+
+    const count = document.createElement("p");
+    count.textContent =
+      "Joined: "+joined+" / "+(limit || "Player Limit সেট করা হয়নি");
+
+    const join = document.createElement("button");
+    join.textContent = full ? "ম্যাচ পূর্ণ" : "Join Tournament";
+    join.disabled = full || !limit;
+    join.onclick = ()=>joinTournament(m.id,limit);
+
+    card.append(title,details,count,join);
+
+    if(isAdmin){
+      const del = document.createElement("button");
+      del.textContent = "Delete Tournament";
+      del.className = "danger";
+
+      del.onclick = async()=>{
+        if(!confirm("এই Tournament মুছতে চাও?")) return;
+        try{
+          await deleteDoc(doc(db,"matches",m.id));
+          alert("Tournament মুছে ফেলা হয়েছে।");
+        }catch(e){
+          alert("সমস্যা: "+e.message);
+        }
+      };
+
+      card.append(del);
+    }
+
+    $("matchList").append(card);
+  });
 }
 
-$("matchList").innerHTML="";
+onSnapshot(matchesRef,snapshot=>{
+  currentMatches = snapshot.docs.map(d=>({
+    id:d.id,
+    ...d.data()
+  }));
 
-currentMatches.forEach(m=>{
-const limit=Number(m.maxPlayers||defaultLimit(m.matchType)||0);
-const joined=Number(m.joinedCount||0);
-const full=limit>0&&joined>=limit;
+  loading = false;
+  renderMatches();
+  renderAdminMatches();
 
-const card=document.createElement("div");
-card.className="card";
+},error=>{
+  loading = false;
+  $("matchList").textContent = "সমস্যা: "+error.message;
+});
 
-const title=document.createElement("h3");
-title.textContent=m.name||"Tournament";
+window.addTournament = async function(){
 
-const details=document.createElement("p");
-details.textContent=
-"Match: "+(m.matchType||"নির্ধারিত নয়")+
-" | Entry Fee: "+(m.fee??m.entryFee??0)+" BDT"+
-" | Date: "+(m.date||"নির্ধারিত নয়");
+  if(!isAdmin){
+    showMessage("adminMessage","Admin অনুমতি নেই।","error");
+    return;
+  }
 
-const count=document.createElement("p");
-count.textContent="Joined: "+joined+" / "+(limit||"Admin সেট করেনি");
+  const name = $("tName").value.trim();
+  const type = $("tType").value;
+  const fee = Number($("tFee").value);
+  const date = $("tDate").value;
 
-const join=document.createElement("button");
-join.textContent=full?"ম্যাচ পূর্ণ":"Join Tournament";
-join.disabled=full||!limit;
-join.onclick=()=>joinTournament(m.id,m.name,limit);
+  const limit = type === "Custom"
+    ? Number($("tLimit").value)
+    : defaultLimit(type);
 
-card.append(title,details,count,join);
+  if(!name || !date || $("tFee").value === "" ||
+     fee < 0 || !Number.isInteger(limit) ||
+     limit < 1 || limit > 100){
 
-if(isAdmin){
-const del=document.createElement("button");
-del.textContent="Delete";
-del.className="danger";
-del.onclick=async()=>{
-if(confirm("এই Tournament মুছবে?")){
-try{await deleteDoc(doc(db,"matches",m.id));}
-catch(e){alert(e.message);}
-}
+    showMessage("adminMessage","সব তথ্য সঠিকভাবে পূরণ করো।","error");
+    return;
+  }
+
+  try{
+    await addDoc(matchesRef,{
+      name,
+      matchType:type,
+      maxPlayers:limit,
+      joinedCount:0,
+      fee,
+      date,
+      createdAt:serverTimestamp()
+    });
+
+    showMessage("adminMessage","Tournament যোগ হয়েছে!","success");
+
+    $("tName").value = "";
+    $("tFee").value = "";
+    $("tDate").value = "";
+    $("tLimit").value = "";
+
+  }catch(e){
+    showMessage("adminMessage","সমস্যা: "+e.message,"error");
+  }
 };
-card.append(del);
+
+async function joinTournament(matchId,limit){
+
+  const user = auth.currentUser;
+
+  if(!user){
+    alert("আগে Login করো।");
+    window.page("login");
+    return;
+  }
+
+  const playerName = prompt("তোমার নাম লিখো:");
+
+  if(!playerName || !playerName.trim()) return;
+
+  const cleanName = playerName.trim();
+
+  if(cleanName.length > 30){
+    alert("নাম ৩০ অক্ষরের মধ্যে রাখো।");
+    return;
+  }
+
+  const matchRef = doc(db,"matches",matchId);
+  const playerRef = doc(db,"matches",matchId,"players",user.uid);
+
+  try{
+
+    await runTransaction(db,async(transaction)=>{
+
+      const matchSnap = await transaction.get(matchRef);
+      const playerSnap = await transaction.get(playerRef);
+
+      if(!matchSnap.exists()){
+        throw new Error("Tournament পাওয়া যায়নি।");
+      }
+
+      if(playerSnap.exists()){
+        throw new Error("তুমি আগেই Join করেছ।");
+      }
+
+      const data = matchSnap.data();
+      const max = Number(data.maxPlayers || limit);
+      const joined = Number(data.joinedCount || 0);
+
+      if(joined >= max){
+        throw new Error("এই Match পূর্ণ হয়ে গেছে।");
+      }
+
+      transaction.set(playerRef,{
+        uid:user.uid,
+        name:cleanName,
+        joinedAt:serverTimestamp()
+      });
+
+      transaction.update(matchRef,{
+        joinedCount:joined+1
+      });
+
+    });
+
+    alert("তুমি সফলভাবে Join করেছ!");
+
+  }catch(e){
+    alert("Join হয়নি: "+e.message);
+  }
 }
 
-$("matchList").append(card);
-});
-}
+window.changeLimit = async function(matchId,oldLimit){
 
-window.addTournament=async function(){
-if(!isAdmin)return;
+  if(!isAdmin) return;
 
-const name=$("tName").value.trim();
-const type=$("tType").value;
-const fee=Number($("tFee").value);
-const date=$("tDate").value;
+  const value = prompt("নতুন Player Limit লিখো:",oldLimit);
 
-let limit=type==="Custom"?
-Number($("tLimit").value):defaultLimit(type);
+  if(value === null) return;
 
-if(!name||!date||$("tFee").value===""||
-fee<0||!Number.isInteger(limit)||limit<1||limit>100){
-$("adminMessage").textContent="সব তথ্য সঠিকভাবে পূরণ করো।";
-return;
-}
+  const limit = Number(value);
 
-try{
-await addDoc(matchesRef,{
-name,matchType:type,maxPlayers:limit,
-joinedCount:0,fee,date,
-createdAt:serverTimestamp()
-});
+  if(!Number.isInteger(limit) || limit < 1 || limit > 100){
+    alert("১ থেকে ১০০-এর মধ্যে সংখ্যা দাও।");
+    return;
+  }
 
-$("adminMessage").textContent="Tournament যোগ হয়েছে!";
-$("tName").value="";
-$("tFee").value="";
-$("tDate").value="";
-$("tLimit").value="";
-}catch(e){
-$("adminMessage").textContent="সমস্যা: "+e.message;
-}
+  try{
+    await updateDoc(doc(db,"matches",matchId),{
+      maxPlayers:limit
+    });
+    alert("Player Limit পরিবর্তন হয়েছে!");
+  }catch(e){
+    alert("সমস্যা: "+e.message);
+  }
 };
-
-async function joinTournament(matchId,matchName,limit){
-const user=auth.currentUser;
-
-if(!user){
-alert("আগে Login করো।");
-page("login");
-return;
-}
-
-const playerName=prompt("তোমার নাম লিখো:");
-if(!playerName||!playerName.trim())return;
-
-const cleanName=playerName.trim();
-
-if(cleanName.length>30){
-alert("নাম ৩০ অক্ষরের মধ্যে রাখো।");
-return;
-}
-
-const matchRef=doc(db,"matches",matchId);
-const playerRef=doc(db,"matches",matchId,"players",user.uid);
-
-try{
-await runTransaction(db,async(transaction)=>{
-const matchSnap=await transaction.get(matchRef);
-const playerSnap=await transaction.get(playerRef);
-
-if(!matchSnap.exists())throw new Error("Tournament পাওয়া যায়নি।");
-if(playerSnap.exists())throw new Error("তুমি আগেই Join করেছ।");
-
-const data=matchSnap.data();
-const max=Number(data.maxPlayers||limit);
-const joined=Number(data.joinedCount||0);
-
-if(joined>=max)throw new Error("এই Match পূর্ণ হয়ে গেছে।");
-
-transaction.set(playerRef,{
-uid:user.uid,
-name:cleanName,
-joinedAt:serverTimestamp()
-});
-
-transaction.update(matchRef,{
-joinedCount:joined+1
-});
-});
-
-alert("তুমি সফলভাবে Join করেছ!");
-}catch(e){
-alert("Join হয়নি: "+e.message);
-}
-}
-
-function renderAdminMatches(){
-if(!isAdmin)return;
-
-$("adminMatches").innerHTML="";
-currentMatches.forEach(m=>{
-const b=document.createElement("button");
-b.textContent="দেখুন: "+m.name;
-b.onclick=()=>showPlayers(m);
-$("adminMatches").append(b);
-});
-}
 
 async function showPlayers(m){
-$("playerList").innerHTML="<p>লোড হচ্ছে...</p>";
 
-try{
-const {getDocs}=await import(
-"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
-);
-const snap=await getDocs(
-collection(db,"matches",m.id,"players")
-);
+  $("playerList").innerHTML = "<p>লোড হচ্ছে...</p>";
 
-$("playerList").innerHTML=
-"<h3>"+m.name+" - Joined Players</h3>";
+  try{
 
-if(snap.empty){
-$("playerList").innerHTML+="<p>এখনো কেউ Join করেনি।</p>";
-}else{
-snap.forEach(d=>{
-const p=document.createElement("p");
-p.textContent="নাম: "+(d.data().name||"");
-$("playerList").append(p);
-});
-}
-}catch(e){
-$("playerList").textContent="সমস্যা: "+e.message;
-}
-}
+    const snap = await getDocs(
+      collection(db,"matches",m.id,"players")
+    );
 
-window.changeLimit=async function(matchId,oldLimit){
-const value=prompt("নতুন Player Limit লিখো:",oldLimit);
-if(value===null)return;
+    $("playerList").innerHTML = "";
 
-const limit=Number(value);
-if(!Number.isInteger(limit)||limit<1||limit>100){
-alert("১ থেকে ১০০-এর মধ্যে সংখ্যা দাও।");
-return;
+    const heading = document.createElement("h3");
+    heading.textContent = m.name+" - Joined Players";
+    $("playerList").append(heading);
+
+    if(snap.empty){
+      const p = document.createElement("p");
+      p.textContent = "এখনো কেউ Join করেনি।";
+      $("playerList").append(p);
+      return;
+    }
+
+    snap.forEach(d=>{
+      const p = document.createElement("p");
+      p.textContent = "নাম: "+(d.data().name || "");
+      $("playerList").append(p);
+    });
+
+  }catch(e){
+    $("playerList").textContent = "সমস্যা: "+e.message;
+  }
 }
 
-try{
-await updateDoc(doc(db,"matches",matchId),{
-maxPlayers:limit
-});
-alert("Player Limit পরিবর্তন হয়েছে!");
-}catch(e){alert(e.message);}
-};
-
-// পুরোনো Tournament-এ নতুন Player Limit সেট করার সুবিধা
 function renderAdminMatches(){
-if(!isAdmin)return;
 
-$("adminMatches").innerHTML="";
+  if(!isAdmin) return;
 
-currentMatches.forEach(m=>{
-const box=document.createElement("div");
-box.className="card";
+  $("adminMatches").innerHTML = "";
 
-const name=document.createElement("p");
-name.textContent=m.name;
+  currentMatches.forEach(m=>{
 
-const limit=document.createElement("p");
-limit.textContent="Player Limit: "+(m.maxPlayers||"সেট করা হয়নি");
+    const box = document.createElement("div");
+    box.className = "card";
 
-const edit=document.createElement("button");
-edit.textContent="Player Limit পরিবর্তন";
-edit.onclick=()=>changeLimit(m.id,m.maxPlayers||defaultLimit(m.matchType)||8);
+    const name = document.createElement("p");
+    name.textContent = m.name || "Tournament";
 
-const players=document.createElement("button");
-players.textContent="Joined Players";
-players.onclick=()=>showPlayers(m);
+    const limit = document.createElement("p");
+    limit.textContent = "Player Limit: "+(m.maxPlayers || "সেট করা হয়নি");
 
-box.append(name,limit,edit,players);
-$("adminMatches").append(box);
-});
+    const edit = document.createElement("button");
+    edit.textContent = "Player Limit পরিবর্তন";
+    edit.onclick = ()=>changeLimit(
+      m.id,
+      m.maxPlayers || defaultLimit(m.matchType) || 8
+    );
+
+    const players = document.createElement("button");
+    players.textContent = "Joined Players";
+    players.onclick = ()=>showPlayers(m);
+
+    box.append(name,limit,edit,players);
+    $("adminMatches").append(box);
+  });
 }
+
+}catch(error){
+
+  console.error(error);
+
+  const message = document.createElement("div");
+  message.className = "card error";
+  message.textContent =
+    "ওয়েবসাইটের Firebase সংযোগে সমস্যা হয়েছে: "+error.message;
+
+  document.querySelector("main").prepend(message);
+
+}
+
+})();
 </script>
+
 </body>
 </html>
