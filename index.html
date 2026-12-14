@@ -11,19 +11,23 @@ body{margin:0;background:#0b1020;color:white;font-family:Arial}
 header{text-align:center;background:#17223b;padding:20px}
 h1,h2{color:orange}
 nav{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:12px;background:#111a2d}
-button{padding:11px;background:orange;color:#111;border:0;border-radius:7px;font-weight:bold;margin:4px}
+button{padding:11px;background:orange;color:#111;border:0;border-radius:7px;font-weight:bold;margin:4px;cursor:pointer}
+button:disabled{opacity:.5}
 main{max-width:800px;margin:auto;padding:14px}
 .page{display:none}.active{display:block}
 .card{background:#17223b;padding:16px;margin:12px 0;border-radius:10px}
-input{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
+input,select{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 .small{color:#b9c3d6}
+.danger{background:#d94343;color:white}
 </style>
 </head>
 <body>
+
 <header>
 <h1>CS FF CLUB</h1>
 <p>Free Fire Tournament Platform</p>
 </header>
+
 <nav>
 <button onclick="page('home')">Home</button>
 <button onclick="page('matches')">Tournament</button>
@@ -31,7 +35,9 @@ input{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 <button onclick="page('account')">My Account</button>
 <button onclick="page('admin')">Admin</button>
 </nav>
+
 <main>
+
 <section id="home" class="page active">
 <div class="card">
 <h2>Welcome to CS FF CLUB</h2>
@@ -67,22 +73,44 @@ input{width:100%;padding:12px;margin:7px 0;border:0;border-radius:7px}
 <div class="card">
 <h2>Admin Panel</h2>
 <p id="adminStatus">Admin অনুমতি যাচাই হচ্ছে...</p>
+
 <div id="adminForm" hidden>
+<h3>নতুন Tournament</h3>
 <input id="tName" placeholder="Tournament Name">
-<input id="tFee" type="number" min="0" placeholder="Entry Fee (শুধু প্রদর্শনের জন্য)">
+
+<label>Match Type</label>
+<select id="tType">
+<option value="CS">CS - ৮ জন</option>
+<option value="BR">BR - ৪৮ জন</option>
+<option value="Lone Wolf">Lone Wolf - ২ জন</option>
+<option value="Custom">Custom Match</option>
+</select>
+
+<input id="tLimit" type="number" min="1" max="100"
+placeholder="Custom Player Limit">
+
+<input id="tFee" type="number" min="0" placeholder="Entry Fee">
 <input id="tDate" type="date">
+
 <button onclick="addTournament()">Add Tournament</button>
 <p id="adminMessage"></p>
+<hr>
+<h3>Joined Players দেখতে Tournament নির্বাচন করো</h3>
+<div id="adminMatches"></div>
+<div id="playerList"></div>
 </div>
 </div>
 </section>
+
 </main>
+
 <footer class="small" style="text-align:center;padding:20px">
 © 2026 CS FF CLUB
 </footer>
 
 <script type="module">
 import {auth,db} from "./firebase.js";
+
 import {
 createUserWithEmailAndPassword,
 signInWithEmailAndPassword,
@@ -92,117 +120,303 @@ onAuthStateChanged
 
 import {
 collection,addDoc,deleteDoc,doc,onSnapshot,
-query,orderBy,serverTimestamp
+query,serverTimestamp,getDoc,setDoc,updateDoc,
+runTransaction
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// এখানে নিজের Register করা Gmail বসাবে
-const ADMIN_EMAIL = "sayem70899401@gmail.com";
+const ADMIN_EMAIL="sayem70899401@gmail.com";
+const matchesRef=collection(db,"matches");
 
-window.page = function(id){
+const $=id=>document.getElementById(id);
+
+let isAdmin=false;
+let currentMatches=[];
+
+window.page=function(id){
 document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
-document.getElementById(id).classList.add("active");
+$(id).classList.add("active");
 };
 
-window.registerUser = async function(){
+window.registerUser=async function(){
 try{
 await createUserWithEmailAndPassword(
-auth,email.value.trim(),password.value
+auth,$("email").value.trim(),$("password").value
 );
-message.textContent="Register সফল হয়েছে!";
-}catch(e){message.textContent=e.message;}
+$("message").textContent="Register সফল হয়েছে!";
+}catch(e){$("message").textContent=e.message;}
 };
 
-window.loginUser = async function(){
+window.loginUser=async function(){
 try{
 await signInWithEmailAndPassword(
-auth,email.value.trim(),password.value
+auth,$("email").value.trim(),$("password").value
 );
-message.textContent="Login successful!";
+$("message").textContent="Login সফল হয়েছে!";
 page("account");
-}catch(e){message.textContent=e.message;}
+}catch(e){$("message").textContent=e.message;}
 };
 
-window.logoutUser = async function(){
-try{await signOut(auth);page("login");}
-catch(e){message.textContent=e.message;}
+window.logoutUser=async function(){
+try{
+await signOut(auth);
+page("login");
+}catch(e){alert(e.message);}
 };
 
 onAuthStateChanged(auth,user=>{
-accountStatus.textContent=user?
+$("accountStatus").textContent=user?
 "Login হয়েছে: "+user.email:"Login করা হয়নি।";
 
-const isAdmin=user &&
-user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase();
+isAdmin=!!user&&user.email?.toLowerCase()===ADMIN_EMAIL.toLowerCase();
 
-adminStatus.textContent=isAdmin?
-"Admin হিসেবে প্রবেশ করা হয়েছে।":
-"Admin অনুমতি নেই।";
+$("adminStatus").textContent=isAdmin?
+"Admin হিসেবে প্রবেশ করা হয়েছে।":"Admin অনুমতি নেই।";
 
-adminForm.hidden=!isAdmin;
+$("adminForm").hidden=!isAdmin;
+
+renderMatches();
 });
 
-const matchesRef=collection(db,"matches");
+function defaultLimit(type){
+if(type==="CS")return 8;
+if(type==="BR")return 48;
+if(type==="Lone Wolf")return 2;
+return 0;
+}
 
-onSnapshot(query(matchesRef,orderBy("createdAt","desc")),snapshot=>{
-matchList.innerHTML="";
-if(snapshot.empty){
-matchList.innerHTML="<div class='card'>এখনো Tournament যোগ করা হয়নি।</div>";
+onSnapshot(query(matchesRef),snapshot=>{
+currentMatches=snapshot.docs.map(d=>({id:d.id,...d.data()}));
+renderMatches();
+renderAdminMatches();
+},error=>{
+$("matchList").textContent="সমস্যা: "+error.message;
+});
+
+function renderMatches(){
+if(!currentMatches.length){
+$("matchList").innerHTML="<div class='card'>এখনো Tournament যোগ করা হয়নি।</div>";
 return;
 }
-snapshot.forEach(item=>{
-const m=item.data();
+
+$("matchList").innerHTML="";
+
+currentMatches.forEach(m=>{
+const limit=Number(m.maxPlayers||defaultLimit(m.matchType)||0);
+const joined=Number(m.joinedCount||0);
+const full=limit>0&&joined>=limit;
+
 const card=document.createElement("div");
 card.className="card";
+
 const title=document.createElement("h3");
 title.textContent=m.name||"Tournament";
-const fee=document.createElement("p");
-fee.textContent="Entry Fee: "+(m.fee??0)+" BDT";
-const date=document.createElement("p");
-date.textContent="Match Date: "+(m.date||"নির্ধারিত নয়");
-card.append(title,fee,date);
-if(auth.currentUser &&
-auth.currentUser.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){
+
+const details=document.createElement("p");
+details.textContent=
+"Match: "+(m.matchType||"নির্ধারিত নয়")+
+" | Entry Fee: "+(m.fee??m.entryFee??0)+" BDT"+
+" | Date: "+(m.date||"নির্ধারিত নয়");
+
+const count=document.createElement("p");
+count.textContent="Joined: "+joined+" / "+(limit||"Admin সেট করেনি");
+
+const join=document.createElement("button");
+join.textContent=full?"ম্যাচ পূর্ণ":"Join Tournament";
+join.disabled=full||!limit;
+join.onclick=()=>joinTournament(m.id,m.name,limit);
+
+card.append(title,details,count,join);
+
+if(isAdmin){
 const del=document.createElement("button");
 del.textContent="Delete";
+del.className="danger";
 del.onclick=async()=>{
 if(confirm("এই Tournament মুছবে?")){
-try{await deleteDoc(doc(db,"matches",item.id));}
+try{await deleteDoc(doc(db,"matches",m.id));}
 catch(e){alert(e.message);}
 }
 };
 card.append(del);
 }
-matchList.append(card);
+
+$("matchList").append(card);
+});
+}
+
+window.addTournament=async function(){
+if(!isAdmin)return;
+
+const name=$("tName").value.trim();
+const type=$("tType").value;
+const fee=Number($("tFee").value);
+const date=$("tDate").value;
+
+let limit=type==="Custom"?
+Number($("tLimit").value):defaultLimit(type);
+
+if(!name||!date||$("tFee").value===""||
+fee<0||!Number.isInteger(limit)||limit<1||limit>100){
+$("adminMessage").textContent="সব তথ্য সঠিকভাবে পূরণ করো।";
+return;
+}
+
+try{
+await addDoc(matchesRef,{
+name,matchType:type,maxPlayers:limit,
+joinedCount:0,fee,date,
+createdAt:serverTimestamp()
+});
+
+$("adminMessage").textContent="Tournament যোগ হয়েছে!";
+$("tName").value="";
+$("tFee").value="";
+$("tDate").value="";
+$("tLimit").value="";
+}catch(e){
+$("adminMessage").textContent="সমস্যা: "+e.message;
+}
+};
+
+async function joinTournament(matchId,matchName,limit){
+const user=auth.currentUser;
+
+if(!user){
+alert("আগে Login করো।");
+page("login");
+return;
+}
+
+const playerName=prompt("তোমার নাম লিখো:");
+if(!playerName||!playerName.trim())return;
+
+const cleanName=playerName.trim();
+
+if(cleanName.length>30){
+alert("নাম ৩০ অক্ষরের মধ্যে রাখো।");
+return;
+}
+
+const matchRef=doc(db,"matches",matchId);
+const playerRef=doc(db,"matches",matchId,"players",user.uid);
+
+try{
+await runTransaction(db,async(transaction)=>{
+const matchSnap=await transaction.get(matchRef);
+const playerSnap=await transaction.get(playerRef);
+
+if(!matchSnap.exists())throw new Error("Tournament পাওয়া যায়নি।");
+if(playerSnap.exists())throw new Error("তুমি আগেই Join করেছ।");
+
+const data=matchSnap.data();
+const max=Number(data.maxPlayers||limit);
+const joined=Number(data.joinedCount||0);
+
+if(joined>=max)throw new Error("এই Match পূর্ণ হয়ে গেছে।");
+
+transaction.set(playerRef,{
+uid:user.uid,
+name:cleanName,
+joinedAt:serverTimestamp()
+});
+
+transaction.update(matchRef,{
+joinedCount:joined+1
 });
 });
 
-window.addTournament=async function(){
-const user=auth.currentUser;
-if(!user||user.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
-adminMessage.textContent="Admin অনুমতি নেই।";
-return;
-}
-const name=tName.value.trim();
-const fee=Number(tFee.value);
-const date=tDate.value;
-if(!name||!date||tFee.value===""||fee<0){
-adminMessage.textContent="সব তথ্য সঠিকভাবে পূরণ করো।";
-return;
-}
-try{
-await addDoc(matchesRef,{
-name:name,fee:fee,date:date,
-createdAt:serverTimestamp()
-});
-adminMessage.textContent="Tournament যোগ হয়েছে!";
-tName.value="";
-tFee.value="";
-tDate.value="";
+alert("তুমি সফলভাবে Join করেছ!");
 }catch(e){
-adminMessage.textContent="সমস্যা: "+e.message;
+alert("Join হয়নি: "+e.message);
 }
+}
+
+function renderAdminMatches(){
+if(!isAdmin)return;
+
+$("adminMatches").innerHTML="";
+currentMatches.forEach(m=>{
+const b=document.createElement("button");
+b.textContent="দেখুন: "+m.name;
+b.onclick=()=>showPlayers(m);
+$("adminMatches").append(b);
+});
+}
+
+async function showPlayers(m){
+$("playerList").innerHTML="<p>লোড হচ্ছে...</p>";
+
+try{
+const {getDocs}=await import(
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js"
+);
+const snap=await getDocs(
+collection(db,"matches",m.id,"players")
+);
+
+$("playerList").innerHTML=
+"<h3>"+m.name+" - Joined Players</h3>";
+
+if(snap.empty){
+$("playerList").innerHTML+="<p>এখনো কেউ Join করেনি।</p>";
+}else{
+snap.forEach(d=>{
+const p=document.createElement("p");
+p.textContent="নাম: "+(d.data().name||"");
+$("playerList").append(p);
+});
+}
+}catch(e){
+$("playerList").textContent="সমস্যা: "+e.message;
+}
+}
+
+window.changeLimit=async function(matchId,oldLimit){
+const value=prompt("নতুন Player Limit লিখো:",oldLimit);
+if(value===null)return;
+
+const limit=Number(value);
+if(!Number.isInteger(limit)||limit<1||limit>100){
+alert("১ থেকে ১০০-এর মধ্যে সংখ্যা দাও।");
+return;
+}
+
+try{
+await updateDoc(doc(db,"matches",matchId),{
+maxPlayers:limit
+});
+alert("Player Limit পরিবর্তন হয়েছে!");
+}catch(e){alert(e.message);}
 };
+
+// পুরোনো Tournament-এ নতুন Player Limit সেট করার সুবিধা
+function renderAdminMatches(){
+if(!isAdmin)return;
+
+$("adminMatches").innerHTML="";
+
+currentMatches.forEach(m=>{
+const box=document.createElement("div");
+box.className="card";
+
+const name=document.createElement("p");
+name.textContent=m.name;
+
+const limit=document.createElement("p");
+limit.textContent="Player Limit: "+(m.maxPlayers||"সেট করা হয়নি");
+
+const edit=document.createElement("button");
+edit.textContent="Player Limit পরিবর্তন";
+edit.onclick=()=>changeLimit(m.id,m.maxPlayers||defaultLimit(m.matchType)||8);
+
+const players=document.createElement("button");
+players.textContent="Joined Players";
+players.onclick=()=>showPlayers(m);
+
+box.append(name,limit,edit,players);
+$("adminMatches").append(box);
+});
+}
 </script>
 </body>
 </html>
- 
