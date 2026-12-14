@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#0b1220;--panel:#131f31;--panel2:#1b2b40;--text:#f4f7fb;--muted:#9aabc0;--accent:#ff9f43;--green:#39d69b;--line:#293b52}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101b2c,#080e18);color:var(--text);font-family:Arial,"Noto Sans Bengali",sans-serif;min-height:100vh}
-header{position:sticky;top:0;z-index:5;background:#101827ee;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+header{position:sticky;top:0;z-index:5;background:#101827ee;border-bottom:1px solid var(--line);padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
 .brand{font-weight:900;letter-spacing:.6px;font-size:19px}.brand span{color:var(--accent)}.pill{font-size:11px;color:var(--green);border:1px solid #246c58;border-radius:30px;padding:5px 9px}
 main{max-width:760px;margin:auto;padding:16px 14px 105px}.page{display:none}.page.active{display:block}
 h1{font-size:24px;margin:8px 0}h2{font-size:18px;margin:20px 0 12px}p{color:var(--muted);line-height:1.5}
@@ -27,74 +27,48 @@ button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowe
 input,select,textarea{width:100%;background:#0b1524;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);margin:6px 0 12px;font-size:14px}
 label{font-size:13px;color:var(--muted)}.notice{font-size:12px;color:#ffd49d;background:#382819;border:1px solid #704b27;padding:10px;border-radius:10px;line-height:1.5}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:#101827f5;border-top:1px solid var(--line);display:flex;justify-content:center;gap:2px;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
-nav button{background:transparent;color:var(--muted);padding:8px 6px;flex:1;max-width:110px;font-size:11px;border-radius:10px}
-nav button.active{color:var(--accent);background:#2a2b2c}
-nav .ico{display:block;font-size:19px;margin-bottom:3px}
+nav button{background:transparent;color:var(--muted);padding:8px 4px;flex:1;max-width:110px;font-size:11px;border-radius:10px}
+nav button.active{color:var(--accent);background:#2a2b2c}nav .ico{display:block;font-size:19px;margin-bottom:3px}
 .modal{display:none;position:fixed;inset:0;background:#000a;z-index:10;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.modalbox{width:100%;max-width:430px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
 .smallbtn{padding:9px 12px;font-size:12px}.empty{text-align:center;padding:24px;color:var(--muted)}
 hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.paymethod{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0}
 @media(min-width:600px){main{padding-top:24px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
-<header><div class="brand">CS <span>FF</span> CLUB</div><div class="pill">● DEMO PLATFORM</div></header>
+<header><div class="brand">CS <span>FF</span> CLUB</div><div class="pill">● PREVIEW VERSION</div></header>
 <main>
 <section class="page active" id="home">
-  <h1>স্বাগতম, Player!</h1><p>তোমার Free Fire Tournament Hub</p>
-  <div class="card">
-    <div class="row"><span class="muted">Demo Wallet Balance</span><span class="tag">DEMO</span></div>
-    <div class="balance">৳<span id="homeBalance">0</span></div>
-    <div class="muted">এটি শুধু নমুনা ব্যালেন্স; বাস্তব টাকা নয়।</div>
-    <div class="actions"><button onclick="showPage('wallet')">＋ Add Money</button><button class="secondary" onclick="showPage('wallet')">Withdraw Info</button></div>
-  </div>
-  <h2>ম্যাচের ধরন</h2>
-  <div class="grid" id="homeModes"></div>
-  <h2>সাম্প্রতিক ম্যাচ</h2><div id="homeMatches"></div>
+<h1>স্বাগতম, Player!</h1><p>তোমার Free Fire Tournament Hub</p>
+<div class="card"><div class="row"><span class="muted">Wallet Balance</span><span class="tag">PREVIEW</span></div><div class="balance">৳<span id="homeBalance">0</span></div><div class="muted">এটি নমুনা ব্যালেন্স; বাস্তব টাকা নয়।</div><div class="actions"><button onclick="showPage('wallet')">＋ Add Money</button><button class="secondary" onclick="showPage('wallet')">Wallet Info</button></div></div>
+<h2>ম্যাচের ধরন</h2><div class="grid" id="homeModes"></div><h2>সাম্প্রতিক ম্যাচ</h2><div id="homeMatches"></div>
 </section>
-<section class="page" id="matches">
-  <h1>Tournament Modes</h1><p>একটি মোড বেছে নিয়ে ম্যাচ দেখো।</p>
-  <div class="grid" id="allModes"></div>
-  <div id="modeMatches"></div>
-</section>
-<section class="page" id="mymatches">
-  <h1>My Matches</h1><p>তুমি যে ডেমো ম্যাচে জয়েন করেছ।</p><div id="joinedMatches"></div>
-</section>
-<section class="page" id="results">
-  <h1>Results</h1><p>প্রকাশিত ম্যাচের ফলাফল।</p><div class="card empty">এখনো কোনো ফলাফল প্রকাশ করা হয়নি।</div>
-</section>
+<section class="page" id="matches"><h1>Tournament</h1><p>একটি মোড বেছে নিয়ে ম্যাচ দেখো।</p><div class="grid" id="allModes"></div><div id="modeMatches"></div></section>
+<section class="page" id="mymatches"><h1>My Matches</h1><p>তুমি যে নমুনা ম্যাচে যুক্ত হয়েছ।</p><div id="joinedMatches"></div></section>
+<section class="page" id="results"><h1>Results</h1><p>প্রকাশিত ম্যাচের ফলাফল।</p><div class="card empty">এখনো কোনো ফলাফল প্রকাশ করা হয়নি।</div></section>
 <section class="page" id="wallet">
-  <h1>My Wallet</h1>
-  <div class="card"><div class="muted">Available Demo Balance</div><div class="balance">৳<span id="walletBalance">0</span></div><div class="row"><span class="muted">Deposited</span><b>৳0</b></div><div class="row"><span class="muted">Winning</span><b>৳0</b></div></div>
-  <div class="notice">নিরাপত্তার জন্য এখানে কোনো বাস্তব Add Money, টাকা জমা, পুরস্কার বা Withdraw ব্যবস্থা নেই। নিচের বোতামগুলো শুধু ডেমো তথ্য দেখায়।</div>
-  <div class="actions"><button onclick="info('ডেমো সংস্করণে টাকা জমা নেওয়া হয় না।')">Add Money</button><button class="secondary" onclick="info('ডেমো সংস্করণে টাকা উত্তোলন করা যায় না।')">Withdraw</button></div>
-  <h2>Transaction History</h2><div class="card empty">কোনো ডেমো লেনদেন নেই।</div>
-  <h2>সাহায্য</h2><div class="card"><b>How to join a match?</b><p>ম্যাচের তালিকা থেকে Join Demo চাপলে সেটি My Matches-এ দেখা যাবে।</p></div>
+<h1>My Wallet</h1><div class="card"><div class="muted">Available Preview Balance</div><div class="balance">৳<span id="walletBalance">0</span></div><div class="row"><span class="muted">Deposited</span><b>৳0</b></div><div class="row"><span class="muted">Winning</span><b>৳0</b></div></div>
+<div class="notice">এখানে বাস্তব টাকা জমা, পুরস্কার বা উত্তোলন হয় না। কোনো নম্বরে টাকা পাঠাবে না। পেমেন্ট অপশনগুলো কেবল প্রদর্শনের জন্য।</div>
+<h2>পেমেন্ট পদ্ধতি</h2>
+<div class="paymethod"><b>বিকাশ (bKash)</b><div class="muted" id="bkashView">নম্বর Admin Settings-এ যোগ করা হয়নি</div></div>
+<div class="paymethod"><b>নগদ (Nagad)</b><div class="muted" id="nagadView">নম্বর Admin Settings-এ যোগ করা হয়নি</div></div>
+<div class="paymethod"><b>রকেট (Rocket)</b><div class="muted" id="rocketView">নম্বর Admin Settings-এ যোগ করা হয়নি</div></div>
+<div class="actions"><button onclick="info('এটি প্রিভিউ সংস্করণ। বাস্তব পেমেন্ট চালু নেই।')">Add Money</button><button class="secondary" onclick="info('এই সংস্করণে Withdraw চালু নেই।')">Withdraw</button></div>
+<h2>Transaction History</h2><div class="card empty">কোনো লেনদেন নেই।</div>
 </section>
-<section class="page" id="profile">
-  <h1>My Profile</h1><div class="card">
-    <div style="font-size:42px">👤</div><h2 id="profileName">Player</h2><div class="muted">CS FF CLUB Player ID: DEMO-001</div>
-    <hr><div class="grid"><div><b id="totalMatches">0</b><div class="muted">TOTAL MATCHES</div></div><div><b>0</b><div class="muted">DEMO BALANCE</div></div><div><b>0</b><div class="muted">TOTAL WON</div></div></div>
-    <hr><label>তোমার নাম</label><input id="nameInput" maxlength="24" placeholder="Player name"><button onclick="saveName()">Save Profile</button>
-  </div>
-  <div class="card"><button class="secondary" style="width:100%;margin:4px 0" onclick="showPage('wallet')">Wallet</button><button class="secondary" style="width:100%;margin:4px 0" onclick="showPage('rules')">All Rules</button><button class="secondary" style="width:100%;margin:4px 0" onclick="info('Leaderboard ডেমো সংস্করণে শিগগির যোগ হবে।')">Leaderboard</button></div>
+<section class="page" id="profile"><h1>My Profile</h1><div class="card"><div style="font-size:42px">👤</div><h2 id="profileName">Player</h2><div class="muted">Player ID: PREVIEW-001</div><hr><div class="grid"><div><b id="totalMatches">0</b><div class="muted">TOTAL MATCHES</div></div><div><b>0</b><div class="muted">BALANCE</div></div><div><b>0</b><div class="muted">TOTAL WON</div></div></div><hr><label>তোমার নাম</label><input id="nameInput" maxlength="24" placeholder="Player name"><button onclick="saveName()">Save Profile</button></div>
+<div class="card"><button class="secondary" style="width:100%;margin:4px 0" onclick="showPage('wallet')">Wallet</button><button class="secondary" style="width:100%;margin:4px 0" onclick="showPage('rules')">All Rules</button><button class="secondary" style="width:100%;margin:4px 0" onclick="info('Leaderboard পরে যুক্ত করা হবে।')">Leaderboard</button><button class="secondary" style="width:100%;margin:4px 0" onclick="showPage('admin')">Admin Panel</button></div>
 </section>
-<section class="page" id="rules">
- <h1>Match Rules</h1>
- <div class="card"><b>সাধারণ নিয়ম</b><p>১. ম্যাচে অংশ নেওয়ার আগে ম্যাচের বিবরণ ভালোভাবে পড়বে।<br>২. সঠিক Player Name ও Game UID ব্যবহার করবে।<br>৩. আয়োজকের দেওয়া সময় ও নির্দেশনা অনুসরণ করবে।<br>৪. প্রতারণা, হয়রানি বা অনুপযুক্ত আচরণ করা যাবে না।<br>৫. নিয়ম ভাঙলে ম্যাচ থেকে বাদ দেওয়া হতে পারে।</p></div>
- <div class="card"><b>BR SOLO / BR DUO</b><p>নির্ধারিত মোডে খেলবে। Duo হলে নিজের নির্ধারিত টিমমেটের সঙ্গে অংশ নেবে।</p></div>
- <div class="card"><b>CS 4V4 / LW Modes</b><p>দলের সদস্য ও ম্যাচের শর্ত আয়োজকের নির্দেশ অনুযায়ী হবে।</p></div>
-</section>
+<section class="page" id="rules"><h1>Match Rules</h1><div class="card"><b>সাধারণ নিয়ম</b><p>১. ম্যাচের বিবরণ ভালোভাবে পড়বে।<br>২. সঠিক Player Name ও Game UID ব্যবহার করবে।<br>৩. আয়োজকের সময় ও নির্দেশনা অনুসরণ করবে।<br>৪. প্রতারণা বা হয়রানি করা যাবে না।<br>৫. নিয়ম ভাঙলে ম্যাচ থেকে বাদ দেওয়া হতে পারে।</p></div><div class="card"><b>BR SOLO / BR DUO</b><p>নির্ধারিত মোডে খেলবে। Duo হলে নিজের টিমমেটের সঙ্গে অংশ নেবে।</p></div><div class="card"><b>CS 4V4 / LW Modes</b><p>দলের সদস্য ও ম্যাচের শর্ত আয়োজকের নির্দেশ অনুযায়ী হবে।</p></div></section>
 <section class="page" id="admin">
- <h1>Admin Panel</h1><p>শুধু স্থানীয় ডেমো ব্যবহারের জন্য। এটি নিরাপদ সার্ভার-ভিত্তিক অ্যাডমিন লগইন নয়।</p>
- <div class="card" id="adminLogin"><label>Demo Admin PIN</label><input id="adminPin" type="password" placeholder="PIN লিখুন"><button onclick="adminEnter()">Enter Demo Admin</button><p class="muted">ডেমো PIN: 2468 (প্রকাশ্য নমুনা; বাস্তব নিরাপত্তা নয়)</p></div>
- <div class="card" id="adminForm" style="display:none"><h2>নতুন ম্যাচ যোগ করো</h2>
- <label>Tournament Name</label><input id="newTitle" placeholder="যেমন: CS FF CLUB Cup">
- <label>Mode</label><select id="newMode"></select>
- <label>Date & Time</label><input id="newDate" type="datetime-local">
- <label>Entry Fee (শুধু প্রদর্শনের জন্য)</label><input id="newFee" type="number" min="0" placeholder="0">
- <label>Match Details</label><textarea id="newDetails" rows="3" placeholder="ম্যাচের নিয়ম বা তথ্য"></textarea>
- <button onclick="addMatch()">Add Demo Match</button></div>
-</section>
+<h1>Admin Panel</h1><div class="notice">এটি শুধু স্থানীয় প্রিভিউ। এখানে PIN বা নম্বর বসালে তা নিরাপদ সার্ভারে সংরক্ষিত হবে না এবং অন্য ফোনে দেখা যাবে না। লাইভ Admin নিরাপত্তার জন্য Firebase Authentication ও server-side permission লাগবে।</div>
+<div class="card"><label>Preview Admin PIN</label><input id="adminPin" type="password" placeholder="Preview PIN"><button onclick="adminEnter()">Enter Preview Admin</button><p class="muted">Preview PIN: 2468 — এটি নিরাপদ লগইন নয়।</p></div>
+<div class="card" id="adminTools" style="display:none">
+<h2>নতুন ম্যাচ যোগ করো</h2><label>Tournament Name</label><input id="newTitle" placeholder="যেমন: CS FF CLUB Cup"><label>Mode</label><select id="newMode"></select><label>Date & Time</label><input id="newDate" type="datetime-local"><label>Entry Fee (শুধু প্রদর্শনের জন্য)</label><input id="newFee" type="number" min="0" placeholder="0"><label>Match Details</label><textarea id="newDetails" rows="3" placeholder="ম্যাচের তথ্য"></textarea><button onclick="addMatch()">Add Preview Match</button>
+<hr><h2>Payment Display Settings</h2><p class="muted">এখানে নম্বর দিলে শুধু এই ব্রাউজারেই দেখা যাবে। প্রকাশ্য ব্যক্তিগত নম্বর ব্যবহার কোরো না।</p>
+<label>bKash Display Number</label><input id="bkashInput" inputmode="numeric" placeholder="অনুমোদিত ব্যবসায়িক নম্বর"><label>Nagad Display Number</label><input id="nagadInput" inputmode="numeric" placeholder="অনুমোদিত ব্যবসায়িক নম্বর"><label>Rocket Display Number</label><input id="rocketInput" inputmode="numeric" placeholder="অনুমোদিত ব্যবসায়িক নম্বর"><button onclick="savePayments()">Save Display Settings</button>
+</div></section>
 </main>
 <nav>
 <button class="active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Home</button>
@@ -106,25 +80,24 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <div class="modal" id="modal"><div class="modalbox"><div class="row"><b id="modalTitle">Notice</b><button class="secondary smallbtn" onclick="closeModal()">✕</button></div><p id="modalText"></p><button style="width:100%" onclick="closeModal()">ঠিক আছে</button></div></div>
 <script>
 const modes=['BR SOLO','BR DUO','BR ESPORTS PRO LEAGUE','CS 4V4','LW 1V1','LW 2V2','1 HP MATCH','CS HEADSHOT ONLY','LW HEADSHOT ONLY'];
-let matches=[{id:1,title:'CS FF CLUB Demo Match',mode:'BR SOLO',date:'',fee:'0',details:'এটি নমুনা ম্যাচ।',status:'Upcoming'}];
-let joined=[];
-let selectedMode='';
-let playerName='Player';
+let matches=[{id:1,title:'CS FF CLUB Preview Match',mode:'BR SOLO',date:'',fee:'0',details:'এটি নমুনা ম্যাচ।',status:'Upcoming'}],joined=[],selectedMode='',playerName='Player';
 function info(t,title='Notice'){document.getElementById('modalTitle').textContent=title;document.getElementById('modalText').textContent=t;document.getElementById('modal').classList.add('show')}
 function closeModal(){document.getElementById('modal').classList.remove('show')}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='matches')renderModes();if(id==='mymatches')renderJoined();if(id==='home')renderHome();window.scrollTo(0,0)}
 function modeCard(m){return `<button class="mode" onclick="selectMode('${m.replace(/'/g,"\\'")}')"><span style="font-size:22px">🎮</span><b>${m}</b><small>ম্যাচ দেখুন →</small></button>`}
 function renderModes(){document.getElementById('allModes').innerHTML=modes.map(modeCard).join('');document.getElementById('modeMatches').innerHTML=selectedMode?`<h2>${selectedMode} — Matches</h2>${matchList(matches.filter(m=>m.mode===selectedMode))}`:''}
 function selectMode(m){selectedMode=m;renderModes();document.getElementById('modeMatches').scrollIntoView({behavior:'smooth',block:'start'})}
-function matchList(list){if(!list.length)return '<div class="card empty">এই মোডে এখনো কোনো ম্যাচ নেই।</div>';return list.map(m=>`<div class="match"><div class="row"><b>${escapeHtml(m.title)}</b><span class="tag">${m.status||'Upcoming'}</span></div><p class="muted">${m.mode} · ${m.date?escapeHtml(m.date):'সময় পরে জানানো হবে'}</p><div class="row"><span class="muted">Entry Fee: ৳${escapeHtml(m.fee||'0')} (display only)</span><button class="smallbtn" onclick="joinMatch(${m.id})">Join Demo</button></div>${m.details?`<p>${escapeHtml(m.details)}</p>`:''}</div>`).join('')}
-function joinMatch(id){if(joined.includes(id)){info('তুমি এই ডেমো ম্যাচে আগে থেকেই যুক্ত হয়েছ।');return}joined.push(id);renderJoined();info('ডেমো ম্যাচে যোগ হয়েছে। My Matches পেজে দেখতে পারবে।')}
-function renderJoined(){document.getElementById('joinedMatches').innerHTML=matchList(matches.filter(m=>joined.includes(m.id)))}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function matchList(list){if(!list.length)return '<div class="card empty">এই মোডে এখনো কোনো ম্যাচ নেই।</div>';return list.map(m=>`<div class="match"><div class="row"><b>${esc(m.title)}</b><span class="tag">${m.status||'Upcoming'}</span></div><p class="muted">${esc(m.mode)} · ${m.date?esc(m.date):'সময় পরে জানানো হবে'}</p><div class="row"><span class="muted">Entry Fee: ৳${esc(m.fee||'0')} (display only)</span><button class="smallbtn" onclick="joinMatch(${m.id})">Join Preview</button></div>${m.details?`<p>${esc(m.details)}</p>`:''}</div>`).join('')}
+function joinMatch(id){if(joined.includes(id)){info('তুমি এই ম্যাচে আগে থেকেই যুক্ত হয়েছ।');return}joined.push(id);renderJoined();info('Preview match-এ যুক্ত হয়েছ।')}
+function renderJoined(){document.getElementById('joinedMatches').innerHTML=matchList(matches.filter(m=>joined.includes(m.id)));document.getElementById('totalMatches').textContent=joined.length}
 function renderHome(){document.getElementById('homeModes').innerHTML=modes.slice(0,6).map(modeCard).join('');document.getElementById('homeMatches').innerHTML=matchList(matches.slice(0,3))}
-function saveName(){let n=document.getElementById('nameInput').value.trim();if(!n){info('নাম লিখে Save Profile চাপো।');return}playerName=n;document.getElementById('profileName').textContent=n;info('ডেমো প্রোফাইল আপডেট হয়েছে।')}
-function adminEnter(){if(document.getElementById('adminPin').value==='2468'){document.getElementById('adminLogin').style.display='none';document.getElementById('adminForm').style.display='block'}else info('PIN সঠিক নয়।')}
-function addMatch(){let title=document.getElementById('newTitle').value.trim(),mode=document.getElementById('newMode').value,fee=document.getElementById('newFee').value||'0',date=document.getElementById('newDate').value,details=document.getElementById('newDetails').value.trim();if(!title){info('Tournament Name লিখো।');return}matches.unshift({id:Date.now(),title,mode,fee,date,details,status:'Upcoming'});document.getElementById('newTitle').value='';document.getElementById('newFee').value='';document.getElementById('newDate').value='';document.getElementById('newDetails').value='';renderHome();renderModes();info('ডেমো ম্যাচ যোগ হয়েছে। পেজ রিফ্রেশ করলে ডেমো ডেটা মুছে যাবে।')}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveName(){let n=document.getElementById('nameInput').value.trim();if(!n){info('নাম লিখে Save Profile চাপো।');return}playerName=n;document.getElementById('profileName').textContent=n;info('Preview profile আপডেট হয়েছে।')}
+function adminEnter(){if(document.getElementById('adminPin').value==='2468'){document.getElementById('adminTools').style.display='block';info('Preview tools খোলা হয়েছে।')}else info('PIN সঠিক নয়।')}
+function addMatch(){let title=document.getElementById('newTitle').value.trim(),mode=document.getElementById('newMode').value,fee=document.getElementById('newFee').value||'0',date=document.getElementById('newDate').value,details=document.getElementById('newDetails').value.trim();if(!title){info('Tournament Name লিখো।');return}matches.unshift({id:Date.now(),title,mode,fee,date,details,status:'Upcoming'});['newTitle','newFee','newDate','newDetails'].forEach(id=>document.getElementById(id).value='');renderHome();renderModes();info('Preview match যোগ হয়েছে। রিফ্রেশ করলে মুছে যাবে।')}
+function savePayments(){let vals={bkash:document.getElementById('bkashInput').value.trim(),nagad:document.getElementById('nagadInput').value.trim(),rocket:document.getElementById('rocketInput').value.trim()};document.getElementById('bkashView').textContent=vals.bkash||'নম্বর যোগ করা হয়নি';document.getElementById('nagadView').textContent=vals.nagad||'নম্বর যোগ করা হয়নি';document.getElementById('rocketView').textContent=vals.rocket||'নম্বর যোগ করা হয়নি';info('এই ব্রাউজারের Wallet-এ নম্বর দেখানো হয়েছে। এটি অন্য ফোনে সিঙ্ক হবে না।')}
 document.getElementById('newMode').innerHTML=modes.map(m=>`<option>${m}</option>`).join('');
-renderHome();renderModes();document.getElementById('profileName').textContent=playerName;
+renderHome();renderModes();
 </script>
-</body></html>
+</body>
+</html>
